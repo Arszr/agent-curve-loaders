@@ -9,7 +9,7 @@
   }
   const repo = 'https://github.com/Arszr/agent-curve-loaders';
   const site = 'https://arszr.github.io/agent-curve-loaders/';
-  const install = 'npm install ' + repo + '/releases/download/v1.0.0/agent-curve-loaders-1.0.0.tgz';
+  const install = 'npm install --allow-remote=root ' + repo + '/releases/download/v1.0.0/agent-curve-loaders-1.0.0.tgz';
   const names = {
     rose: ['玫瑰线', 'Rose', 'r = cos(kθ)'],
     lemniscate: ['双纽线', 'Lemniscate', 'r² = a² cos(2θ)'],

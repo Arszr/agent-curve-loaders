@@ -15,8 +15,10 @@
 使用 npm 从 GitHub 直接安装 v1.0.0 发行包。
 
 ```sh
-npm install https://github.com/Arszr/agent-curve-loaders/releases/download/v1.0.0/agent-curve-loaders-1.0.0.tgz
+npm install --allow-remote=root https://github.com/Arszr/agent-curve-loaders/releases/download/v1.0.0/agent-curve-loaders-1.0.0.tgz
 ```
+
+该参数仅在本次安装时允许项目直接引用远程安装包。如果在新环境中运行 npm 12 遇到 `EALLOWREMOTE`，请核对项目中引用的下载地址，再用 `npm ci --allow-remote=root` 恢复依赖。也可先[下载安装包](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.0.0/agent-curve-loaders-1.0.0.tgz)，然后在同一目录执行 `npm install ./agent-curve-loaders-1.0.0.tgz`。
 
 原生 JavaScript 可直接从包的根入口导入。React 和 Vue 组件按需使用，分别依赖项目中已安装的 React 18+ 或 Vue 3.3+。
 

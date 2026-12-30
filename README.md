@@ -15,8 +15,10 @@ Show what an agent is doing with one Canvas indicator. Choose from 12 curves, th
 Use npm to install the v1.0.0 package directly from GitHub.
 
 ```sh
-npm install https://github.com/Arszr/agent-curve-loaders/releases/download/v1.0.0/agent-curve-loaders-1.0.0.tgz
+npm install --allow-remote=root https://github.com/Arszr/agent-curve-loaders/releases/download/v1.0.0/agent-curve-loaders-1.0.0.tgz
 ```
+
+The flag enables direct URL dependencies for this command. If npm 12 reports `EALLOWREMOTE` on a clean install, use `npm ci --allow-remote=root` after reviewing the URLs in your project. You can also [download the tarball](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.0.0/agent-curve-loaders-1.0.0.tgz) and run `npm install ./agent-curve-loaders-1.0.0.tgz` from the same directory.
 
 Use the root import for vanilla JavaScript. The optional adapters use your app's React 18+ or Vue 3.3+ installation.
 
