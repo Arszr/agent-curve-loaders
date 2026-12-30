@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0d0f">
+  <meta name="description" content="12 种数学曲线，5 种 Agent 状态。实时预览每一步的加载动画。">
+  <title>曲线加载动画 · Agent Curve Loaders</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="geometry.js"></script>
+  <script defer src="dynamics.js"></script>
+  <script defer src="loader.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6.5 4.5a.7.7 0 0 1 1-.6l12 7.5a.7.7 0 0 1 0 1.2l-12 7.5a.7.7 0 0 1-1-.6z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+  </svg>
+  <main>
+    <section class="window" aria-labelledby="title">
+      <header>
+        <h1 id="title"></h1>
+        <div class="language" role="group" aria-label="Language / 语言">
+          <button lang="en" data-lang="en">EN</button>
+          <button lang="zh-CN" data-lang="zh">中文</button>
+        </div>
+      </header>
+      <div class="conversation" id="conversation">
+        <div id="turn" hidden>
+          <div class="question" id="question"></div>
+          <div id="steps"></div>
+          <p id="answer" hidden></p>
+          <div class="activity">
+            <canvas id="inline" aria-hidden="true"></canvas>
+            <span role="status" aria-live="polite" id="activity-label"></span>
+            <span id="detail"></span>
+          </div>
+        </div>
+        <section id="approval" hidden aria-labelledby="plan-title">
+          <h2 id="plan-title"></h2>
+          <p id="reason"></p>
+          <ol><li id="edit-plan"></li><li id="test-plan"></li></ol>
+          <div class="actions">
+            <button id="reject"></button>
+            <button id="approve"></button>
+          </div>
+        </section>
+      </div>
+      <form class="composer" id="composer" autocomplete="off">
+        <input id="prompt" type="text" maxlength="110" spellcheck="false">
+        <div class="controls">
+          <button type="button" id="reset" class="icon"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+          <label class="option mode">
+            <span id="mode-text"></span>
+            <svg aria-hidden="true"><use href="#i-down"/></svg>
+            <select id="mode"><option value="agent">Agent</option><option value="auto">Auto</option></select>
+          </label>
+          <label class="option speed">
+            <span id="speed-text"></span>
+            <svg aria-hidden="true"><use href="#i-down"/></svg>
+            <select id="speed">
+              <option value=".5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2×</option>
+            </select>
+          </label>
+          <span class="usage" aria-hidden="true"><i></i><span id="usage"></span></span>
+          <button type="button" id="pause" class="icon"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+          <button id="send" class="icon"><svg aria-hidden="true"><use href="#i-send"/></svg></button>
+        </div>
+      </form>
+    </section>
+    <section class="gallery" aria-labelledby="family">
+      <div class="toolbar">
+        <div class="family-info">
+          <div class="family-title">
+            <h2 id="family"></h2>
+            <button id="replay"><svg aria-hidden="true"><use href="#i-play"/></svg><span></span></button>
+          </div>
+          <p><span id="formula"></span><span id="changes"></span></p>
+        </div>
+        <div class="states" id="states" role="group"></div>
+      </div>
+      <div class="tiles" id="tiles" role="group"></div>
+    </section>
+    <noscript>Please enable JavaScript to play the demo.</noscript>
+  </main>
+</body>
+</html>
