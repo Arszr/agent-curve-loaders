@@ -9,7 +9,7 @@
   }
   const repo = 'https://github.com/Arszr/agent-curve-loaders';
   const site = 'https://arszr.github.io/agent-curve-loaders/';
-  const install = 'npm install --allow-remote=root ' + repo + '/releases/download/v1.1.0/agent-curve-loaders-1.1.0.tgz';
+  const install = 'npm install agent-curve-loaders';
   const names = {
     pulse: ['脉冲','Pulse','A(t) ∝ 1 + cos(ωt)'],
     orbit: ['电子轨道','Orbit','Δθ = 2π / 3'],

@@ -1,6 +1,6 @@
 # Agent Curve Loaders
 
-[English](README.md) · [在线编辑器](https://arszr.github.io/agent-curve-loaders/) · [下载离线 HTML](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/Curve-Loaders.html)
+[English](https://github.com/Arszr/agent-curve-loaders/blob/main/README.md) · [npm](https://www.npmjs.com/package/agent-curve-loaders) · [在线编辑器](https://arszr.github.io/agent-curve-loaders/) · [下载离线 HTML](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/Curve-Loaders.html)
 
 从 24 种 Canvas 动效中选择一种，用同一个图标展示 Agent 的思考、工作、等待、完成和出错五种状态。核心库没有运行时依赖，包内提供 React、Vue 3 组件和 TypeScript 类型声明。
 
@@ -10,17 +10,24 @@
 - [图片取色](https://arszr.github.io/agent-curve-loaders/examples/palette.html) — 体验真实的异步任务。加载动画跟随图片解码和颜色提取的进度变化，图片只在本机处理。
 - [Agent 演示](https://arszr.github.io/agent-curve-loaders/demo.html) — 观看修复结账测试的过程。对话、测试结果和文件修改都由固定脚本模拟，页面不会调用 AI 模型或修改文件。
 
-## 从 GitHub Releases 安装
+## 安装
 
-使用 npm 从 GitHub 直接安装 v1.1.0 发行包。
+```sh
+npm install agent-curve-loaders
+```
+
+原生 JavaScript 从包的根入口导入。React 和 Vue 组件按需使用，分别依赖项目中已安装的 React 18+ 或 Vue 3.3+。
+
+<details>
+<summary>也可从 GitHub Releases 安装 v1.1.0</summary>
 
 ```sh
 npm install --allow-remote=root https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/agent-curve-loaders-1.1.0.tgz
 ```
 
-该参数仅在本次安装时允许项目直接引用远程安装包。如果在新环境中运行 npm 12 遇到 `EALLOWREMOTE`，请核对项目中引用的下载地址，再用 `npm ci --allow-remote=root` 恢复依赖。也可先[下载安装包](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/agent-curve-loaders-1.1.0.tgz)，然后在同一目录执行 `npm install ./agent-curve-loaders-1.1.0.tgz`。
+也可以先[下载安装包](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/agent-curve-loaders-1.1.0.tgz)，再到下载目录执行 `npm install ./agent-curve-loaders-1.1.0.tgz`。
 
-原生 JavaScript 可直接从包的根入口导入。React 和 Vue 组件按需使用，分别依赖项目中已安装的 React 18+ 或 Vue 3.3+。
+</details>
 
 ## 原生 JavaScript
 
@@ -168,4 +175,4 @@ const svg = renderSVG({ curve: 'knot', state: 'working', size: 48, color: '#0086
 
 经典组 12 款动效根据枯白啃设计的[抖音演示](https://www.douyin.com/video/7721164613659725098)与[作者公开的实现说明](https://bonjour.bio/posts/6b2149f80b6bbe2c99f5f8d4)独立编写，部分运动周期按原片估算。律动组和几何组的 12 款动效为本项目新增设计。预览图由组件库的 Canvas 渲染器绘制。
 
-[MIT 协议](LICENSE) © Arszr · [贡献指南](https://github.com/Arszr/agent-curve-loaders/blob/main/CONTRIBUTING.md)
+[MIT 协议](https://github.com/Arszr/agent-curve-loaders/blob/main/LICENSE) © Arszr · [贡献指南](https://github.com/Arszr/agent-curve-loaders/blob/main/CONTRIBUTING.md)

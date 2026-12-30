@@ -1,6 +1,6 @@
 # Agent Curve Loaders
 
-[简体中文](README.zh-CN.md) · [Playground](https://arszr.github.io/agent-curve-loaders/?lang=en) · [Offline HTML](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/Curve-Loaders.html)
+[简体中文](https://github.com/Arszr/agent-curve-loaders/blob/main/README.zh-CN.md) · [npm](https://www.npmjs.com/package/agent-curve-loaders) · [Playground](https://arszr.github.io/agent-curve-loaders/?lang=en) · [Offline HTML](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/Curve-Loaders.html)
 
 Choose one of 24 Canvas animations to show when an agent is thinking, working, waiting, done or in an error state. The core has no runtime dependencies. React and Vue 3 adapters and TypeScript declarations are included.
 
@@ -10,17 +10,24 @@ Choose one of 24 Canvas animations to show when an agent is thinking, working, w
 - [Palette extractor](https://arszr.github.io/agent-curve-loaders/examples/palette.html?lang=en) — Try a real task. The loader follows image decoding and color extraction in your browser. Images stay on your device.
 - [Agent demo](https://arszr.github.io/agent-curve-loaders/demo.html?lang=en) — Follow a scripted checkout test repair. The demo simulates the conversation, test results and edits without calling an AI model or modifying files.
 
-## Install from GitHub Releases
+## Install
 
-Use npm to install the v1.1.0 package directly from GitHub.
+```sh
+npm install agent-curve-loaders
+```
+
+Use the root import for vanilla JavaScript. The optional adapters use your app's React 18+ or Vue 3.3+ installation.
+
+<details>
+<summary>Alternatively, install v1.1.0 from GitHub Releases</summary>
 
 ```sh
 npm install --allow-remote=root https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/agent-curve-loaders-1.1.0.tgz
 ```
 
-The flag enables direct URL dependencies for this command. If npm 12 reports `EALLOWREMOTE` on a clean install, use `npm ci --allow-remote=root` after reviewing the URLs in your project. You can also [download the tarball](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/agent-curve-loaders-1.1.0.tgz) and run `npm install ./agent-curve-loaders-1.1.0.tgz` from the same directory.
+You can also [download the tarball](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/agent-curve-loaders-1.1.0.tgz) and run `npm install ./agent-curve-loaders-1.1.0.tgz` in the download directory.
 
-Use the root import for vanilla JavaScript. The optional adapters use your app's React 18+ or Vue 3.3+ installation.
+</details>
 
 ## Vanilla JavaScript
 
@@ -168,4 +175,4 @@ Closed curves use 240 points spaced by arc length. A state change interpolates t
 
 The 12 Classic loaders were independently implemented from the [original video](https://www.douyin.com/video/7721164613659725098) and [technical notes](https://bonjour.bio/posts/6b2149f80b6bbe2c99f5f8d4) by 枯白啃设计. Some motion periods were estimated from the video. The 12 Motion and Shapes loaders were designed for this project. The preview uses the same Canvas renderer as the library.
 
-[MIT License](LICENSE) © Arszr · [Contributing](https://github.com/Arszr/agent-curve-loaders/blob/main/CONTRIBUTING.md)
+[MIT License](https://github.com/Arszr/agent-curve-loaders/blob/main/LICENSE) © Arszr · [Contributing](https://github.com/Arszr/agent-curve-loaders/blob/main/CONTRIBUTING.md)
