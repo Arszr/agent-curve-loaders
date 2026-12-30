@@ -3,94 +3,84 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d0d0f">
-  <meta name="description" content="12 种数学曲线，5 种 Agent 状态。实时预览每一步的加载动画。">
-  <title>曲线加载动画 · Agent Curve Loaders</title>
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="geometry.js"></script>
-  <script defer src="dynamics.js"></script>
-  <script defer src="loader.js"></script>
-  <script defer src="demo.js"></script>
+  <meta name="description" content="调整 12 种数学曲线的加载动画，导出 SVG，或复制 React、Vue 3、JS 组件代码。">
+  <title>Agent Curve Loaders · 动效编辑器</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="workbench.css">
+  <script defer src="agent-curve-loaders.global.js"></script>
+  <script defer src="workbench.js"></script>
 </head>
 <body>
-  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
-    <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
-    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
-    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="3" fill="currentColor" stroke="none"/></symbol>
-    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6.5 4.5a.7.7 0 0 1 1-.6l12 7.5a.7.7 0 0 1 0 1.2l-12 7.5a.7.7 0 0 1-1-.6z"/></symbol>
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 5v5h5M3.5 10a8.5 8.5 0 1 1 .7 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M15 6V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h1"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14l4-4m-4-2 3-3a4.25 4.25 0 1 1 6 6l-3 3m-2 2-3 3a4.25 4.25 0 1 1-6-6l3-3"/></symbol>
+    <symbol id="i-tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
   </svg>
-  <main>
-    <section class="window" aria-labelledby="title">
-      <header>
-        <h1 id="title"></h1>
-        <div class="language" role="group" aria-label="Language / 语言">
-          <button lang="en" data-lang="en">EN</button>
-          <button lang="zh-CN" data-lang="zh">中文</button>
-        </div>
-      </header>
-      <div class="conversation" id="conversation">
-        <div id="turn" hidden>
-          <div class="question" id="question"></div>
-          <div id="steps"></div>
-          <p id="answer" hidden></p>
-          <div class="activity">
-            <canvas id="inline" aria-hidden="true"></canvas>
-            <span role="status" aria-live="polite" id="activity-label"></span>
-            <span id="detail"></span>
-          </div>
-        </div>
-        <section id="approval" hidden aria-labelledby="plan-title">
-          <h2 id="plan-title"></h2>
-          <p id="reason"></p>
-          <ol><li id="edit-plan"></li><li id="test-plan"></li></ol>
-          <div class="actions">
-            <button id="reject"></button>
-            <button id="approve"></button>
-          </div>
-        </section>
+  <header>
+    <div class="wrap nav">
+      <h1><img src="icon.svg" width="33" height="33" alt="">Agent Curve Loaders</h1>
+      <nav>
+        <a id="story" href="demo.html" data-text="story">Agent 演示</a>
+        <a id="example" href="examples/palette.html" data-text="example">图片取色示例</a>
+        <a href="https://github.com/Arszr/agent-curve-loaders" target="_blank" rel="noopener">GitHub<svg><use href="#i-arrow"/></svg></a>
+      </nav>
+      <button id="lang" lang="en">EN</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="preview" aria-labelledby="curveName" id="preview">
+      <div class="preview-title">
+        <div><h2 id="curveName"></h2><span id="formula"></span></div>
+        <button id="theme" class="box"><svg><use href="#i-moon"/></svg></button>
       </div>
-      <form class="composer" id="composer" autocomplete="off">
-        <input id="prompt" type="text" maxlength="110" spellcheck="false">
-        <div class="controls">
-          <button type="button" id="reset" class="icon"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
-          <label class="option mode">
-            <span id="mode-text"></span>
-            <svg aria-hidden="true"><use href="#i-down"/></svg>
-            <select id="mode"><option value="agent">Agent</option><option value="auto">Auto</option></select>
-          </label>
-          <label class="option speed">
-            <span id="speed-text"></span>
-            <svg aria-hidden="true"><use href="#i-down"/></svg>
-            <select id="speed">
-              <option value=".5">0.5×</option>
-              <option value="1" selected>1×</option>
-              <option value="1.5">1.5×</option>
-              <option value="2">2×</option>
-            </select>
-          </label>
-          <span class="usage" aria-hidden="true"><i></i><span id="usage"></span></span>
-          <button type="button" id="pause" class="icon"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
-          <button id="send" class="icon"><svg aria-hidden="true"><use href="#i-send"/></svg></button>
+      <canvas id="main-canvas"></canvas>
+      <div class="transport">
+        <div class="player">
+          <button id="play"><svg><use href="#i-pause"/></svg></button>
+          <button id="restart"><svg><use href="#i-replay"/></svg></button>
+          <button id="zoom" aria-pressed="true">3×</button>
         </div>
-      </form>
-    </section>
-    <section class="gallery" aria-labelledby="family">
-      <div class="toolbar">
-        <div class="family-info">
-          <div class="family-title">
-            <h2 id="family"></h2>
-            <button id="replay"><svg aria-hidden="true"><use href="#i-play"/></svg><span></span></button>
-          </div>
-          <p><span id="formula"></span><span id="changes"></span></p>
-        </div>
-        <div class="states" id="states" role="group"></div>
+        <button id="save" class="box"><svg><use href="#i-save"/></svg><span data-text="save">导出 SVG</span></button>
       </div>
-      <div class="tiles" id="tiles" role="group"></div>
     </section>
-    <noscript>Please enable JavaScript to play the demo.</noscript>
+    <section class="gallery">
+      <h2 data-text="gallery">曲线</h2>
+      <div class="curves" id="curves" role="group"></div>
+    </section>
+    <section class="options">
+      <div class="heading"><h2 data-text="settings">动画参数</h2><button id="reset" data-text="reset">恢复默认</button></div>
+      <div class="states" id="states" role="group"></div>
+      <div class="row">
+        <label for="hex" data-text="color">颜色</label>
+        <div id="colors"></div>
+        <div class="hexbox"><input type="color" id="picker"><input id="hex" spellcheck="false" maxlength="7" autocomplete="off"></div>
+      </div>
+      <div class="row"><label for="size" data-text="size">尺寸</label><input type="range" min="16" max="128" step="1" id="size"><output for="size" id="px"></output></div>
+      <div class="row"><label for="speed" data-text="speed">速度</label><input type="range" min=".25" max="3" step=".05" id="speed"><output for="speed" id="rate"></output></div>
+    </section>
+    <section class="integrate">
+      <div class="heading"><h2 data-text="use">接入项目</h2><button id="share"><svg><use href="#i-link"/></svg><span data-text="share">复制配置链接</span></button></div>
+      <div class="codebox">
+        <div class="codebar">
+          <div id="formats" role="group" aria-label="Framework">
+            <button data-tab="react">React</button><button data-tab="vue">Vue 3</button><button data-tab="js">JS</button>
+          </div>
+          <button id="copy"><svg><use href="#i-copy"/></svg><span data-text="copy">复制代码</span></button>
+        </div>
+        <pre><code id="snippet"></code></pre>
+      </div>
+      <button id="install"><span aria-hidden="true">$</span><code>npm install</code><span data-text="install">复制安装命令</span><svg><use href="#i-copy"/></svg></button>
+    </section>
   </main>
+  <footer class="wrap"><a href="https://github.com/Arszr/agent-curve-loaders/releases/tag/v1.0.0">v1.0.0</a><a href="https://github.com/Arszr/agent-curve-loaders/blob/main/LICENSE">MIT</a><a id="docs" data-text="docs" href="https://github.com/Arszr/agent-curve-loaders">开发文档</a><a id="feedback" href="https://github.com/Arszr/agent-curve-loaders/issues/new/choose" data-text="feedback">反馈问题</a></footer>
+  <div id="message" role="status"></div>
+  <dialog id="fallback"><p data-text="fallback">请手动复制以下内容</p><textarea readonly></textarea><form method="dialog"><button data-text="close">关闭</button></form></dialog>
 </body>
 </html>

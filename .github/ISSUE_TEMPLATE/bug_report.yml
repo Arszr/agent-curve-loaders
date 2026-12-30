@@ -1,0 +1,33 @@
+name: Report a bug
+description: Show where a loader, export or integration behaved unexpectedly.
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did this happen?
+      multiple: true
+      options:
+        - Workbench
+        - Agent demo
+        - Image palette example
+        - JavaScript
+        - React
+        - Vue
+        - SVG export
+        - Other
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: A page link, small code sample or sequence of actions can help. Include timing if it affects the result.
+      placeholder: I selected Rose at 20 px, switched from working to waiting and immediately clicked error.
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened, and what did you expect?
+      description: You can attach a screenshot, a short recording or an exported SVG. Please remove private details.
+  - type: textarea
+    id: environment
+    attributes:
+      label: What was your setup?
+      description: Include any relevant browser, device, library or framework version, background color and reduced motion setting.

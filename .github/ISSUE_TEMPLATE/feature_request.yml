@@ -1,0 +1,19 @@
+name: Suggest an improvement
+description: Share a design or development need and the result you want.
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: What are you building?
+      description: Describe the task, where the loader appears and who sees it.
+      placeholder: In a compact chat sidebar, users need to tell when the agent is waiting for their approval.
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a good result look like?
+      description: Explain what is difficult today and how you would know the change helped.
+  - type: textarea
+    id: example
+    attributes:
+      label: Do you have an example or a workaround?
+      description: A sketch, code snippet, public demo or description of your current approach is welcome. Leave out private details.

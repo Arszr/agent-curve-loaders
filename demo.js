@@ -125,6 +125,8 @@
     $('family').textContent = pick(name);
     $('formula').textContent = typeof formula === 'string' ? formula : pick(formula);
     $('changes').textContent = pick(changes);
+    $('editor-link').textContent = pick(['编辑器', 'Editor']);
+    $('editor-link').href = 'index.html?lang=' + lang + '&curve=' + families[active][0];
     invalidate();
   }
 

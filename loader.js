@@ -33,51 +33,99 @@
     return d;
   }
 
-  function guide(ctx, line, closed) {
-    ctx.beginPath();
-    ctx.moveTo(...line[0]);
-    for (let i = 1; i < line.length; i++) ctx.lineTo(...line[i]);
-    if (closed) ctx.closePath();
-    ctx.lineWidth = 2.8;
-    ctx.stroke();
+  function hex(color) {
+    if (typeof color !== 'string' || !/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(color)) {
+      throw new TypeError('Expected a hex color in #rgb or #rrggbb form');
+    }
+    return color;
   }
 
-  // For closed curves, walk through fractional indices to avoid quantizing the head.
-  function trail(ctx, line, tones, fade, floor, end, count, loop = true) {
+  // Walk the closed path at fractional indices so the head never snaps to a vertex.
+  function sampleTrail(points, line, end, count) {
     const n = line.length;
-    let x, y;
     const steps = Math.ceil(count);
+    points.length = steps + 1;
     for (let i = 0; i <= steps; i++) {
-      const s = i / steps;
-      const index = loop ? (end - count * (1 - s) + n) % n : i;
-      const j = Math.floor(index);
+      const t = (end - count * (1 - i / steps) + n) % n;
+      const j = Math.floor(t);
       const a = line[j], b = line[(j + 1) % n];
-      const nx = mix(a[0], b[0], index - j);
-      const ny = mix(a[1], b[1], index - j);
-      if (i) {
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(nx, ny);
-        ctx.lineWidth = 2.8 + 2.4 * s ** 1.1;
-        ctx.strokeStyle = tones[Math.round(fade * mix(floor, 1, s ** 1.6))];
-        ctx.stroke();
+      const p = points[i] ??= [0, 0];
+      p[0] = mix(a[0], b[0], t - j);
+      p[1] = mix(a[1], b[1], t - j);
+    }
+    return points;
+  }
+
+  function trail(paint, line, fade, floor, opaque) {
+    const steps = line.length - 1;
+    if (opaque) {
+      // The original demo knows its background, so opaque segments are cheaper.
+      const segment = [];
+      for (let i = 1; i <= steps; i++) {
+        const s = i / steps;
+        segment[0] = line[i - 1];
+        segment[1] = line[i];
+        paint(segment, 2.8 + 2.4 * s ** 1.1, fade * mix(floor, 1, s ** 1.6));
       }
-      x = nx;
-      y = ny;
+      return;
+    }
+    // On transparent surfaces, paint nested continuous strokes. Solve the
+    // source-over equation for the extra alpha needed at each level. This
+    // avoids the dark dots produced by overlapping translucent round caps.
+    const levels = Math.min(steps, 32);
+    let prev = floor * fade;
+    for (let i = 1; i <= levels; i++) {
+      const s = i / levels;
+      const next = fade * mix(floor, 1, s ** 1.6);
+      paint(line, 2.8 + 2.4 * s ** 1.1, clamp((next - prev) / (1 - prev)),
+        Math.floor((i - 1) * steps / levels));
+      prev = next;
     }
   }
 
-  function moon(ctx, phase) {
+  // Reuse a semicircle for the moon's limb and project it for the terminator.
+  const limb = Array.from({ length: 65 }, (_, i) => {
+    const t = Math.PI * (i / 64 - .5);
+    return [25.4 * Math.cos(t), 25.4 * Math.sin(t)];
+  });
+
+  function moon(points, phase) {
     const side = phase < .5 ? 1 : -1;
     const cut = Math.cos(TAU * phase);
-    const r = 25.4;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2, side < 0);
     for (let i = 0; i <= 64; i++) {
-      const t = Math.PI * (.5 - i / 64);
-      ctx.lineTo(side * cut * r * Math.cos(t), r * Math.sin(t));
+      const [x, y] = limb[i];
+      const outer = points[i] ??= [0, 0];
+      const inner = points[129 - i] ??= [0, 0];
+      outer[0] = side * x;
+      inner[0] = outer[0] * cut;
+      outer[1] = inner[1] = y;
     }
-    ctx.fill();
+    return points;
+  }
+
+  // Canvas and SVG share each path, including in-progress morphs and fades.
+  // paint(points, width, opacity, startIndex?, closed?) fills when width is 0.
+  function body(loader, paint, opaque) {
+    const { frame, path, settings, samples } = loader;
+    const fade = loader.opacity * (frame?.opacity ?? 1);
+    const floor = .16 * settings.guide;
+    if (frame) {
+      paint(frame.guide, 2.8, floor * fade);
+      trail(paint, frame.trail, fade, floor, opaque);
+      if (frame.sun) paint([frame.sun], 6, fade);
+    } else {
+      paint(path, 2.8, floor * fade, 0, true);
+      if (loader.id === 'moon') {
+        paint(moon(samples, loader.phase), 0, fade, 0, true);
+      } else {
+        const heads = loader.id === 'three' ? 3 : 1;
+        const count = (heads === 3 ? .08 : settings.trail) * path.length;
+        for (let i = 0; i < heads; i++) {
+          const end = path.length * (loader.position + i / heads);
+          trail(paint, sampleTrail(samples, path, end, count), fade, floor, opaque);
+        }
+      }
+    }
   }
 
   const marks = {
@@ -85,24 +133,41 @@
     error: [[-11, -11, 11, 11], [11, -11, -11, 11]],
   };
 
-  function mark(ctx, type, time, opacity) {
+  function mark(paint, type, time, opacity) {
     if (!type || time <= .14 || opacity <= 0) return;
     const t = clamp((time - .14) / .42);
     const split = type === 'done' ? .328 : .5;
     const elapsed = Math.max(0, time - .56);
-    ctx.save();
-    if (type === 'error') ctx.translate(1.6 * Math.sin(7 * TAU * elapsed) * Math.exp(-7 * elapsed), 0);
-    ctx.globalAlpha = opacity;
-    ctx.lineWidth = 4.8;
+    const dx = type === 'error' ? 1.6 * Math.sin(7 * TAU * elapsed) * Math.exp(-7 * elapsed) : 0;
     marks[type].forEach(([x, y, u, v], i) => {
       const amount = i ? (t - split) / (1 - split) : Math.min(1, t / split);
       if (amount <= 0) return;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(mix(x, u, amount), mix(y, v, amount));
-      ctx.stroke();
+      paint([[x + dx, y], [mix(x, u, amount) + dx, mix(y, v, amount)]], 4.8, opacity);
     });
-    ctx.restore();
+  }
+
+  function drawMarks(loader, paint) {
+    mark(paint, loader.previousMark, loader.previousMarkTime, 1 - loader.elapsed / .16);
+    mark(paint, marks[loader.state] && loader.state, loader.elapsed, 1);
+  }
+
+  const fmt = value => Math.round(value * 1000) / 1000;
+
+  function svgPath(points, width, opacity, start = 0, closed = false) {
+    const alpha = opacity === 1 ? '' : ' opacity="' + fmt(opacity) + '"';
+    if (points.length === 1) {
+      const [x, y] = points[0];
+      return '<circle cx="' + fmt(x) + '" cy="' + fmt(y) + '" r="' + width / 2 + '"' + alpha + '/>';
+    }
+    let d = 'M';
+    for (let i = start; i < points.length; i++) {
+      const [x, y] = points[i];
+      if (i !== start) d += ' ';
+      d += fmt(x) + ',' + fmt(y);
+    }
+    if (closed) d += 'Z';
+    const style = width ? ' fill="none" stroke="currentColor" stroke-width="' + fmt(width) + '"' : '';
+    return '<path d="' + d + '"' + style + alpha + '/>';
   }
 
   class CurveLoader {
@@ -116,6 +181,7 @@
       this.phase = .33;
       this.moonTime = 0;
       this.settings = { ...motion.thinking };
+      this.samples = [];
       this.startOpacity = 1;
       this.opacity = 1;
       this.previousMark = null;
@@ -130,7 +196,7 @@
 
     setState(state, replay = false) {
       if (this.state === state && !replay) return;
-      if (!motion[state] && !marks[state]) throw new RangeError('Unknown state: ' + state);
+      if (!Object.hasOwn(motion, state) && !Object.hasOwn(marks, state)) throw new RangeError('Unknown state: ' + state);
       this.previousMark = marks[this.state] ? this.state : null;
       this.previousMarkTime = this.elapsed;
       this.startOpacity = this.opacity;
@@ -203,45 +269,62 @@
 
     // A single simulation can be drawn on the tile and beside the live status.
     draw(canvas, surface = 'paper') {
+      const tones = typeof surface === 'string' && Object.hasOwn(colors, surface) ? colors[surface] : null;
+      const color = tones ? tones[255] : hex(surface?.color);
       const ctx = canvas.getContext('2d');
-      const tones = colors[surface];
+      let opaque = Boolean(tones);
+      function paint(points, width, opacity, start = 0, closed = false) {
+        const ink = opaque ? tones[Math.round(255 * opacity)] : color;
+        ctx.globalAlpha = opaque ? 1 : opacity;
+        ctx.beginPath();
+        if (points.length === 1) {
+          ctx.arc(...points[0], width / 2, 0, TAU);
+        } else {
+          ctx.moveTo(...points[start]);
+          for (let i = start + 1; i < points.length; i++) ctx.lineTo(...points[i]);
+          if (closed) ctx.closePath();
+        }
+        if (width && points.length > 1) {
+          ctx.lineWidth = width;
+          ctx.strokeStyle = ink;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = ink;
+          ctx.fill();
+        }
+      }
+
+      ctx.save();
       ctx.setTransform(canvas.width / 64, 0, 0, canvas.height / 64, canvas.width / 2, canvas.height / 2);
       ctx.clearRect(-32, -32, 64, 64);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       if (this.opacity > 0) {
         ctx.save();
-        const frame = this.frame;
-        const fade = 255 * this.opacity * (frame?.opacity ?? 1);
-        const floor = .16 * this.settings.guide;
-        ctx.strokeStyle = tones[Math.round(floor * fade)];
-        ctx.fillStyle = tones[Math.round(fade)];
-        if (frame) {
-          guide(ctx, frame.guide, false);
-          trail(ctx, frame.trail, tones, fade, floor, 0, frame.trail.length - 1, false);
-          if (frame.sun) {
-            ctx.beginPath();
-            ctx.arc(...frame.sun, 3, 0, TAU);
-            ctx.fill();
-          }
-        } else {
-          ctx.rotate(this.angle);
-          guide(ctx, this.path, true);
-          if (this.id === 'moon') moon(ctx, this.phase);
-          else {
-            const heads = this.id === 'three' ? 3 : 1;
-            const n = this.path.length;
-            const count = (heads === 3 ? .08 : this.settings.trail) * n;
-            for (let i = 0; i < heads; i++) {
-              trail(ctx, this.path, tones, fade, floor, n * (this.position + i / heads), count);
-            }
-          }
-        }
+        ctx.rotate(this.angle);
+        body(this, paint, opaque);
         ctx.restore();
       }
-      ctx.strokeStyle = tones[255];
-      mark(ctx, this.previousMark, this.previousMarkTime, 1 - this.elapsed / .16);
-      mark(ctx, marks[this.state] && this.state, this.elapsed, 1);
+      opaque = false;
+      drawMarks(this, paint);
+      ctx.restore();
+    }
+
+    // No DOM required: the same frame can also be exported on the server.
+    toSVG(size = 64, color = '#6366f1') {
+      if (!Number.isFinite(size) || size <= 0) throw new RangeError('Expected a positive SVG size');
+      const paths = [];
+      const paint = (...args) => paths.push(svgPath(...args));
+      const root = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size +
+        '" viewBox="-32 -32 64 64" color="' + hex(color) +
+        '" fill="currentColor" stroke-linecap="round" stroke-linejoin="round">';
+      if (this.opacity > 0) {
+        if (this.angle) paths.push('<g transform="rotate(' + fmt(this.angle * 360 / TAU) + ')">');
+        body(this, paint, false);
+        if (this.angle) paths.push('</g>');
+      }
+      drawMarks(this, paint);
+      return root + paths.join('') + '</svg>';
     }
   }
 
