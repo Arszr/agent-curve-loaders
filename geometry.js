@@ -36,6 +36,64 @@
   const polar = (r, t) => [r * cos(t), r * sin(t)];
   const circle = (r = 23, offset = 0) => trace(t => polar(r, t + offset));
 
+  // Asymmetric paths need optical centering and room to rotate inside the canvas.
+  function fit(line, radius = 26.5) {
+    const xs = line.map(p => p[0]), ys = line.map(p => p[1]);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const scale = radius / Math.max(...line.map(([x, y]) => hypot(x - cx, y - cy)));
+    return line.map(([x, y]) => [(x - cx) * scale, (y - cy) * scale]);
+  }
+
+  // A quadratic arc trims each vertex, leaving the middle of each edge straight.
+  function polygon(sides, inner, trim) {
+    const n = inner ? sides * 2 : sides;
+    const vertices = Array.from({ length: n }, (_, i) =>
+      polar(inner && i % 2 ? inner : 27, i * TAU / n - PI / 2));
+    return trace(t => {
+      const i = Math.floor(t);
+      const a = vertices[(i + n - 1) % n], b = vertices[i], c = vertices[(i + 1) % n];
+      const u = (t - i) * 2;
+      const before = u < 1 ? trim * (1 - u) ** 2 : 0;
+      const after = u < 1 ? trim * u ** 2 : trim + (u - 1) * (1 - 2 * trim);
+      return b.map((x, j) => x + before * (a[j] - x) + after * (c[j] - x));
+    }, n);
+  }
+
+  function butterfly(width, lift, radius) {
+    // Draw the right wing from the upper notch through the waist, then mirror it.
+    const points = [
+      [0, -3], [9, -19], [26, -27], [22, -10],
+      [21, -5], [17, -2], [11, 0],
+      [24, 3], [17, 21], [10, 18],
+      [5, 16], [3, 8], [0, 3],
+    ];
+    return fit(trace(t => {
+      const right = t <= 4;
+      const v = right ? t : 8 - t;
+      const i = Math.min(3, Math.floor(v));
+      const u = v - i, w = 1 - u;
+      const [x, y] = [0, 1].map(j =>
+        w ** 3 * points[i * 3][j] + 3 * w ** 2 * u * points[i * 3 + 1][j] +
+        3 * w * u ** 2 * points[i * 3 + 2][j] + u ** 3 * points[i * 3 + 3][j]);
+      return [(right ? width : -width) * x, y * (y < 0 ? lift : 1)];
+    }, 8), radius);
+  }
+
+  function spiral(turns) {
+    // Interleave two Archimedean arms half a turn apart. Join them with a
+    // semicircle at the rim, avoiding a straight radial line across the coils.
+    const angle = TAU * turns;
+    const pitch = 26 / angle;
+    const cap = pitch * PI / 2;
+    return fit(trace(t => {
+      if (t < angle) return polar(pitch * t, t - angle);
+      const u = t - angle;
+      if (u < PI) return [26 - cap + cap * cos(u), cap * sin(u)];
+      return polar(pitch * (angle - u), PI - u);
+    }, 2 * angle));
+  }
+
   function makePath(id, state) {
     const working = state === 'working';
     const waiting = state === 'waiting';
@@ -83,6 +141,25 @@
       case 'moon': return circle(24);
       case 'three':
         return waiting ? circle() : trace(t => [25.5 * cos(t), 14 * sin(2 * t)]);
+      case 'heart': {
+        const depth = waiting ? 3 : working ? 7 : 5;
+        return fit(trace(t => [
+          16 * sin(t) ** 3,
+          -13 * cos(t) + depth * cos(2 * t) + 2 * cos(3 * t) + cos(4 * t),
+        ]));
+      }
+      case 'butterfly':
+        return waiting ? butterfly(.62, .9, 22) : working ? butterfly(.83, 1.23) : butterfly(1, 1);
+      case 'spiral':
+        return spiral(waiting ? .93 : working ? 1.95 : 1.4);
+      case 'star':
+        return polygon(waiting ? 4 : working ? 7 : 5, waiting ? 10 : 13, .22);
+      case 'lissajous': {
+        const m = waiting ? 1 : working ? 3 : 2;
+        return trace(t => [20.5 * sin(m * t), 17.2 * sin((m + 1) * t)]);
+      }
+      case 'hexagon':
+        return polygon(waiting ? 5 : working ? 8 : 6, 0, .19);
       default: throw new RangeError('Unknown curve: ' + id);
     }
   }

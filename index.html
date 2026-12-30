@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="调整 12 种数学曲线的加载动画，导出 SVG，或复制 React、Vue 3、JS 组件代码。">
+  <meta name="description" content="调整 24 种加载动画的渐变、尺寸和速度，导出 SVG，或复制 React、Vue 3、JS 组件代码。">
   <title>Agent Curve Loaders · 动效编辑器</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="stylesheet" href="workbench.css">
-  <script defer src="agent-curve-loaders.global.js"></script>
-  <script defer src="workbench.js"></script>
+  <link rel="stylesheet" href="workbench.css?v=1.1.0">
+  <script defer src="agent-curve-loaders.global.js?v=1.1.0"></script>
+  <script defer src="workbench.js?v=1.1.0"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -21,6 +21,7 @@
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14l4-4m-4-2 3-3a4.25 4.25 0 1 1 6 6l-3 3m-2 2-3 3a4.25 4.25 0 1 1-6-6l3-3"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
     <symbol id="i-tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
   </svg>
   <header>
@@ -51,17 +52,40 @@
       </div>
     </section>
     <section class="gallery">
-      <h2 data-text="gallery">曲线</h2>
+      <div class="heading">
+        <h2 data-text="gallery">动效样式</h2>
+        <div class="filter" id="filter" role="group">
+          <button data-value="all" data-text="all" aria-pressed="true">全部 24</button>
+          <button data-value="motion" data-text="motion">律动</button>
+          <button data-value="geometry" data-text="geometry">几何</button>
+          <button data-value="classic" data-text="classic">经典</button>
+        </div>
+      </div>
       <div class="curves" id="curves" role="group"></div>
     </section>
     <section class="options">
       <div class="heading"><h2 data-text="settings">动画参数</h2><button id="reset" data-text="reset">恢复默认</button></div>
       <div class="states" id="states" role="group"></div>
-      <div class="row">
-        <label for="hex" data-text="color">颜色</label>
-        <div id="colors"></div>
-        <div class="hexbox"><input type="color" id="picker"><input id="hex" spellcheck="false" maxlength="7" autocomplete="off"></div>
+      <div class="paint-mode">
+        <div class="states" id="modes" role="group">
+          <button data-text="solid" data-value="solid">纯色</button>
+          <button data-text="gradient" data-value="gradient">渐变</button>
+        </div>
+        <div id="colors" role="group"></div>
       </div>
+      <div id="endpoints" class="row">
+        <label for="hex" data-text="color">颜色</label>
+        <div class="hexbox">
+          <input type="color" id="picker">
+          <input id="hex" spellcheck="false" maxlength="7" autocomplete="off">
+        </div>
+        <button id="swap" class="gradient-only"><svg><use href="#i-swap"/></svg></button>
+        <div class="hexbox gradient-only">
+          <input type="color" id="picker-end">
+          <input id="hex-end" spellcheck="false" maxlength="7" autocomplete="off">
+        </div>
+      </div>
+      <div class="row gradient-only"><label for="angle" data-text="angle">角度</label><input type="range" min="0" max="360" step="1" id="angle"><output for="angle" id="degrees"></output></div>
       <div class="row"><label for="size" data-text="size">尺寸</label><input type="range" min="16" max="128" step="1" id="size"><output for="size" id="px"></output></div>
       <div class="row"><label for="speed" data-text="speed">速度</label><input type="range" min=".25" max="3" step=".05" id="speed"><output for="speed" id="rate"></output></div>
     </section>
@@ -79,7 +103,7 @@
       <button id="install"><span aria-hidden="true">$</span><code>npm install</code><span data-text="install">复制安装命令</span><svg><use href="#i-copy"/></svg></button>
     </section>
   </main>
-  <footer class="wrap"><a href="https://github.com/Arszr/agent-curve-loaders/releases/tag/v1.0.0">v1.0.0</a><a href="https://github.com/Arszr/agent-curve-loaders/blob/main/LICENSE">MIT</a><a id="docs" data-text="docs" href="https://github.com/Arszr/agent-curve-loaders">开发文档</a><a id="feedback" href="https://github.com/Arszr/agent-curve-loaders/issues/new/choose" data-text="feedback">反馈问题</a></footer>
+  <footer class="wrap"><a href="https://github.com/Arszr/agent-curve-loaders/releases/tag/v1.1.0">v1.1.0</a><a href="https://github.com/Arszr/agent-curve-loaders/blob/main/LICENSE">MIT</a><a id="docs" data-text="docs" href="https://github.com/Arszr/agent-curve-loaders">开发文档</a><a id="feedback" href="https://github.com/Arszr/agent-curve-loaders/issues/new/choose" data-text="feedback">反馈问题</a></footer>
   <div id="message" role="status"></div>
   <dialog id="fallback"><p data-text="fallback">请手动复制以下内容</p><textarea readonly></textarea><form method="dialog"><button data-text="close">关闭</button></form></dialog>
 </body>

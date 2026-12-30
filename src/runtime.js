@@ -1,8 +1,10 @@
 // scripts/build.mjs provides CurveLoader in this module's private scope.
 export const curves = Object.freeze(['rose', 'lemniscate', 'spirograph', 'knot', 'superellipse', 'ripple',
-  'circle', 'moon', 'three', 'precession', 'lorenz', 'harmonograph']);
+  'circle', 'moon', 'three', 'precession', 'lorenz', 'harmonograph',
+  'heart', 'butterfly', 'spiral', 'star', 'lissajous', 'hexagon',
+  'pulse', 'orbit', 'bloom', 'wave', 'dna', 'eclipse']);
 export const states = Object.freeze(['thinking', 'working', 'waiting', 'done', 'error']);
-const defaults = { curve: 'rose', state: 'thinking', size: 32, color: '#6366f1', speed: 1, paused: false, label: '' };
+const defaults = { curve: 'rose', state: 'thinking', size: 32, color: '#6366f1', gradient: null, speed: 1, paused: false, label: '' };
 
 function normalize(options, previous = defaults) {
   const next = { ...previous };
@@ -12,6 +14,13 @@ function normalize(options, previous = defaults) {
   if (!curves.includes(next.curve)) throw new RangeError('Unknown curve: ' + next.curve);
   if (!states.includes(next.state)) throw new RangeError('Unknown loader state: ' + next.state);
   if (typeof next.color !== 'string' || !/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(next.color)) throw new TypeError('Expected #rgb or #rrggbb');
+  if (next.gradient !== null) {
+    const { from, to, angle = 135 } = next.gradient;
+    if (![from, to].every(c => typeof c === 'string' && /^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(c)))
+      throw new TypeError('Gradient endpoints must be #rgb or #rrggbb');
+    if (!Number.isFinite(angle)) throw new TypeError('Expected finite gradient angle');
+    next.gradient = { from, to, angle: angle % 360 };
+  }
   for (const [key, min, max] of [['size', 8, 512], ['speed', .1, 4]]) {
     if (!Number.isFinite(next[key]) || next[key] < min || next[key] > max) throw new RangeError(key + ' must be in ' + min + '–' + max);
   }
@@ -29,7 +38,7 @@ export function renderSVG(options = {}) {
   const config = normalize(options);
   const loader = initial(config);
   loader.step(0, true);
-  return loader.toSVG(config.size, config.color);
+  return loader.toSVG(config.size, config.color, config.gradient);
 }
 
 // A single requestAnimationFrame per window, including when many framework components mount.
@@ -126,7 +135,7 @@ export function createLoader(canvas, options = {}) {
       last = null;
       paint(config.paused);
     },
-    toSVG() { return loader.toSVG(config.size, config.color); },
+    toSVG() { return loader.toSVG(config.size, config.color, config.gradient); },
     destroy() {
       if (disposed) return;
       disposed = true;

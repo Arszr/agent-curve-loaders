@@ -10,6 +10,12 @@ import VueLoader, { AgentLoader as NamedVueLoader } from 'agent-curve-loaders/vu
 const curve: Curve = curves[0];
 const state: LoaderState = states[0];
 const options: LoaderOptions = { curve, state, speed: 1.2, color: '#123abc', size: 40, label: 'Loading' };
+const gradient = { from: '#5f31ef', to: '#f36298', angle: 110 };
+<ReactLoader curve="pulse" gradient={gradient} />;
+h(VueLoader, { curve: 'spiral', gradient });
+renderSVG({ curve: 'dna', gradient: null });
+// @ts-expect-error A gradient must have two colors
+renderSVG({ curve: 'heart', gradient: { from: '#abc' } });
 const staticIcon: string = renderSVG(options);
 const canvas = document.createElement('canvas');
 const handle: LoaderHandle = createLoader(canvas, options);

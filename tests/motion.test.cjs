@@ -3,9 +3,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 require('../geometry.js');
 require('../dynamics.js');
+require('../patterns.js');
 require('../loader.js');
 
-const shapes = ['rose', 'lemniscate', 'spirograph', 'knot', 'superellipse', 'ripple', 'circle', 'moon', 'three'];
+const shapes = ['rose', 'lemniscate', 'spirograph', 'knot', 'superellipse', 'ripple', 'circle', 'moon', 'three',
+  'heart', 'butterfly', 'spiral', 'star', 'lissajous', 'hexagon'];
 const live = ['precession', 'lorenz', 'harmonograph'];
 const states = ['thinking', 'working', 'waiting'];
 const inside = p => p.every(Number.isFinite) && Math.hypot(...p) <= 29;
@@ -55,7 +57,7 @@ test('live simulations stay inside the frame across rates and state changes', ()
 });
 
 test('terminal marks replace every loader and reduced motion snaps to its target', () => {
-  for (const id of shapes.concat(live)) {
+  for (const id of shapes.concat(live, CurvePatterns.ids)) {
     const l = new CurveLoader(id);
     for (const name of ['done', 'error']) {
       l.setState(name);
@@ -64,6 +66,10 @@ test('terminal marks replace every loader and reduced motion snaps to its target
       l.setState('waiting');
       l.step(0, true);
       assert.equal(l.opacity, 1);
+      if (l.pattern) {
+        assert.equal(l.energy, 0);
+        continue;
+      }
       assert.equal(l.settings.guide, .6);
       if (!l.sim) assert.deepEqual(l.path, CurveGeometry.path(id, 'waiting'));
     }

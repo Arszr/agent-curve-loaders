@@ -21,7 +21,7 @@ The check rebuilds both bundles, runs the tests and checks the TypeScript exampl
 
 | Area | Files |
 | --- | --- |
-| Curve geometry and simulation | `geometry.js`, `dynamics.js` |
+| Curve geometry, simulation and patterns | `geometry.js`, `dynamics.js`, `patterns.js` |
 | Canvas drawing and SVG export | `loader.js` |
 | Options, animation and cleanup | `src/runtime.js` |
 | Framework adapters | `react.js`, `vue.js` and their `.d.ts` files |
@@ -35,7 +35,7 @@ Choose the checks that fit the change.
 
 - Switch states while a transition is still running. Try both completion and error, then return to thinking.
 - Check a small icon beside text on light and dark surfaces. With reduced motion enabled, verify each state stays recognizable without continuous movement.
-- For SVG changes, open the exported file separately and compare its color, size and geometry with the preview.
+- For SVG changes, open the exported file separately and compare its color, gradient direction, size and geometry with the preview.
 - For integrations, change props and remove the component while it is animating. Check that the animation stops after unmount.
 
 In a pull request, describe who benefits and what you tested. A regression test in `tests/` or a before-and-after clip can help reviewers verify the change.

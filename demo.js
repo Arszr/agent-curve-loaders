@@ -3,6 +3,30 @@
 
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
+  const readColor = key => {
+    const match = /^#?([0-9a-f]{6})$/i.exec(params.get(key));
+    return match ? '#' + match[1] : null;
+  };
+  const from = readColor('color'), to = readColor('to');
+  const degrees = Number(params.get('angle') ?? 135);
+  const angle = Number.isFinite(degrees) ? degrees : 135;
+  const appearance = from ? { color: from, gradient: to ? { from, to, angle } : null } : null;
+  // A dark custom stroke can disappear on the charcoal tile. Give it the same
+  // paper backing as the conversation when both ends are relatively dark.
+  function brightness(color) {
+    const [r, g, b] = color.slice(1).match(/../g).map(pair => parseInt(pair, 16));
+    return .299 * r + .587 * g + .114 * b;
+  }
+  if (from && (brightness(from) + brightness(to || from)) / 2 < 145) $('tiles').classList.add('paper-selection');
+  const editorParams = new URLSearchParams();
+  for (const key of ['size', 'speed', 'theme', 'format']) {
+    if (params.has(key)) editorParams.set(key, params.get(key));
+  }
+  if (from) editorParams.set('color', from.slice(1));
+  if (from && to) {
+    editorParams.set('to', to.slice(1));
+    editorParams.set('angle', angle);
+  }
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let lang = params.get('lang') === 'en' ? 'en' : 'zh';
   const pick = pair => pair[lang === 'zh' ? 0 : 1];
@@ -20,7 +44,21 @@
     ['precession', ['进动', 'Precession'], 'M = E − e sin E', ['偏心率 0.45 → 0.58 → 0.25', 'e 0.45 → 0.58 → 0.25']],
     ['lorenz', ['洛伦兹吸引子', 'Lorenz'], 'σ = 10, β = 8/3', ['蝴蝶 → 环结 → 单环', 'Chaos → knot → loop']],
     ['harmonograph', ['谐振图', 'Harmonograph'], 'e⁻⁰·⁰²²ᵗ', ['阻尼双摆', 'Damped oscillations']],
+    ['pulse', ['脉冲', 'Pulse'], 'A(t) ∝ 1 + cos(ωt)', ['五条音柱起伏', 'Five pulsing bars']],
+    ['orbit', ['电子轨道', 'Orbit'], 'Δθ = 2π / 3', ['三条椭圆轨道', 'Three elliptical orbits']],
+    ['bloom', ['光圈', 'Bloom'], 'Δθ = π / 5', ['光束依次亮起', 'Ten moving rays']],
+    ['wave', ['波点', 'Wave'], 'y = A sin(kx − ωt)', ['九点正弦波', 'Nine dots in a wave']],
+    ['dna', ['双螺旋', 'Helix'], 'x = ±r cos(θ)', ['双链交替旋转', 'Two twisting strands']],
+    ['eclipse', ['环蚀', 'Eclipse'], 'r = R − iΔr', ['三段弧线交错旋转', 'Counter-rotating arcs']],
+    ['heart', ['心形', 'Heart'], 'x = 16 sin³(t)', ['凹口随状态变化', 'Variable notch depth']],
+    ['butterfly', ['蝶翼', 'Butterfly'], ['镜像贝塞尔曲线', 'Mirrored Béziers'], ['展翅 → 抬起 → 收拢', 'Spread → lift → fold']],
+    ['spiral', ['涡旋', 'Spiral'], 'r = bθ', ['双臂交错盘绕', 'Interleaved spirals']],
+    ['star', ['星芒', 'Star'], ['圆角星形', 'Rounded star'], ['星角 5 → 7 → 4', 'Points 5 → 7 → 4']],
+    ['lissajous', ['李萨如', 'Lissajous'], 'x = sin(mt)', ['频率比 2∶3 → 3∶4 → 1∶2', '2∶3 → 3∶4 → 1∶2']],
+    ['hexagon', ['六边形', 'Hexagon'], ['正多边形', 'Regular polygon'], ['边数 6 → 8 → 5', 'Sides 6 → 8 → 5']],
   ];
+  // Keep the selected set near the conversation on short screens.
+  if (families.findIndex(([id]) => id === params.get('curve')) >= 12) families.push(...families.splice(0, 12));
   const labels = {
     thinking: ['思考', 'Thinking'], working: ['工作', 'Working'], waiting: ['等待', 'Waiting'],
     done: ['完成', 'Done'], error: ['出错', 'Error'],
@@ -126,7 +164,7 @@
     $('formula').textContent = typeof formula === 'string' ? formula : pick(formula);
     $('changes').textContent = pick(changes);
     $('editor-link').textContent = pick(['编辑器', 'Editor']);
-    $('editor-link').href = 'index.html?lang=' + lang + '&curve=' + families[active][0];
+    $('editor-link').href = 'index.html?lang=' + lang + '&curve=' + families[active][0] + (editorParams.size ? '&' + editorParams : '');
     invalidate();
   }
 
@@ -296,8 +334,8 @@
       for (const [i, { loader, canvas }] of loaders.entries()) {
         const n = dt > .05 ? 2 : 1;
         for (let j = 0; j < n; j++) loader.step(dt / n, reduced);
-        loader.draw(canvas, i === active ? 'active' : 'dark');
-        if (i === active && stage !== 'idle') loader.draw($('inline'));
+        loader.draw(canvas, i === active ? appearance || 'active' : 'dark');
+        if (i === active && stage !== 'idle') loader.draw($('inline'), appearance || 'paper');
       }
       drawRequested = false;
     }

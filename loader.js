@@ -40,6 +40,47 @@
     return color;
   }
 
+  // CSS angles start at the top. Counter-rotate the gradient in the shape's
+  // coordinate space so its direction stays fixed while the loader spins.
+  function gradientLine({ from, to, angle = 135 }, rotation = 0) {
+    if (!Number.isFinite(angle)) throw new TypeError('Expected finite gradient angle');
+    const a = (angle % 360) * TAU / 360 - rotation;
+    // Most ink is within 20 units of the centre of the 64-unit viewBox.
+    return {
+      from: hex(from), to: hex(to),
+      x: fmt(20 * Math.sin(a)), y: fmt(-20 * Math.cos(a)),
+    };
+  }
+
+  function canvasInk(ctx, { from, to, x, y }) {
+    const ink = ctx.createLinearGradient(-x, -y, x, y);
+    ink.addColorStop(0, from);
+    ink.addColorStop(1, to);
+    return ink;
+  }
+
+  function svgInk(defs, { from, to, x, y }) {
+    // Deterministic for server rendering. Two inline icons can only share a
+    // paint server if their colors and coordinates are identical.
+    const id = ['acl', from.slice(1), to.slice(1), Math.round(x * 1000), Math.round(y * 1000)].join('-');
+    defs.push('<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + -x +
+      '" y1="' + -y + '" x2="' + x + '" y2="' + y + '">' +
+      '<stop offset="0" stop-color="' + from + '"/><stop offset="1" stop-color="' + to +
+      '"/></linearGradient>');
+    return 'url(#' + id + ')';
+  }
+
+  // Only a partially visible rotating body and a simultaneous check/cross
+  // need two different coordinate systems in a single frame.
+  function markGradient(loader, gradient, line) {
+    if (!line || !loader.angle || !loader.opacity) return null;
+    const entering = Object.hasOwn(marks, loader.state) && loader.elapsed > .14;
+    const leaving = loader.previousMark && loader.elapsed < .16;
+    if (!entering && !leaving) return null;
+    const fixed = gradientLine(gradient);
+    return fixed.x === line.x && fixed.y === line.y ? null : fixed;
+  }
+
   // Walk the closed path at fractional indices so the head never snaps to a vertex.
   function sampleTrail(points, line, end, count) {
     const n = line.length;
@@ -105,11 +146,14 @@
 
   // Canvas and SVG share each path, including in-progress morphs and fades.
   // paint(points, width, opacity, startIndex?, closed?) fills when width is 0.
-  function body(loader, paint, opaque) {
+  function body(loader, paint, opaque, gradient) {
     const { frame, path, settings, samples } = loader;
     const fade = loader.opacity * (frame?.opacity ?? 1);
-    const floor = .16 * settings.guide;
-    if (frame) {
+    const floor = (gradient ? .29 : .16) * settings.guide;
+    if (loader.pattern) {
+      CurvePatterns.draw(loader.id, loader.time, loader.energy, (line, width, alpha, start, closed) =>
+        paint(line, width, fade * alpha, start, closed));
+    } else if (frame) {
       paint(frame.guide, 2.8, floor * fade);
       trail(paint, frame.trail, fade, floor, opaque);
       if (frame.sun) paint([frame.sun], 6, fade);
@@ -153,7 +197,7 @@
 
   const fmt = value => Math.round(value * 1000) / 1000;
 
-  function svgPath(points, width, opacity, start = 0, closed = false) {
+  function svgPath(ink, points, width, opacity, start = 0, closed = false) {
     const alpha = opacity === 1 ? '' : ' opacity="' + fmt(opacity) + '"';
     if (points.length === 1) {
       const [x, y] = points[0];
@@ -166,7 +210,7 @@
       d += fmt(x) + ',' + fmt(y);
     }
     if (closed) d += 'Z';
-    const style = width ? ' fill="none" stroke="currentColor" stroke-width="' + fmt(width) + '"' : '';
+    const style = width ? ' fill="none" stroke="' + ink + '" stroke-width="' + fmt(width) + '"' : '';
     return '<path d="' + d + '"' + style + alpha + '/>';
   }
 
@@ -185,7 +229,12 @@
       this.startOpacity = 1;
       this.opacity = 1;
       this.previousMark = null;
-      if (['precession', 'lorenz', 'harmonograph'].includes(id)) {
+      this.pattern = typeof CurvePatterns !== 'undefined' && CurvePatterns.ids.includes(id);
+      if (this.pattern) {
+        this.time = 0;
+        this.energy = 1;
+        this.rate = 1;
+      } else if (['precession', 'lorenz', 'harmonograph'].includes(id)) {
         this.sim = new CurveDynamics(id);
         this.frame = this.sim.step(0);
       } else {
@@ -202,7 +251,7 @@
       this.startOpacity = this.opacity;
       this.state = state;
       this.elapsed = 0;
-      if (motion[state] && !this.sim) {
+      if (motion[state] && !this.sim && !this.pattern) {
         this.toPath = CurveGeometry.path(this.id, state);
         // Snapshot the actual interpolated curve, including interrupted transitions.
         this.fromPath = this.path === this.toPath ? null : this.path;
@@ -216,6 +265,14 @@
       this.elapsed = reduced ? 2 : this.elapsed + dt;
       this.opacity = mix(this.startOpacity, active ? 1 : 0, clamp(this.elapsed / .24));
       if (!active && !this.opacity) return;
+      if (this.pattern) {
+        if (!active) return;
+        const k = reduced ? 1 : 1 - Math.exp(-8 * dt);
+        this.energy = mix(this.energy, this.state === 'waiting' ? 0 : this.state === 'working' ? 2 : 1, k);
+        this.rate = mix(this.rate, this.state === 'waiting' ? .45 : this.state === 'working' ? 1.7 : 1, k);
+        if (!reduced) this.time += this.rate * dt;
+        return;
+      }
       if (active && this.fromPath) {
         const u = ease(this.elapsed / .52);
         if (u === 1) {
@@ -237,7 +294,7 @@
         if (key === 'spin' && value) {
           if (this.id === 'moon') value = 2.4;
           if (this.id === 'three') value = 1.3;
-          if (this.id === 'circle') value = 0;
+          if (this.id === 'circle' || this.id === 'heart' || this.id === 'butterfly') value = 0;
         }
         if (this.id === 'three' && key === 'speed') value = this.lineState === 'working' ? 108 : this.lineState === 'waiting' ? 27 : 60;
         if (!active && (key === 'speed' || key === 'spin' || key === 'moon')) value = 0;
@@ -270,7 +327,9 @@
     // A single simulation can be drawn on the tile and beside the live status.
     draw(canvas, surface = 'paper') {
       const tones = typeof surface === 'string' && Object.hasOwn(colors, surface) ? colors[surface] : null;
-      const color = tones ? tones[255] : hex(surface?.color);
+      const gradient = surface?.gradient;
+      const line = gradient == null ? null : gradientLine(gradient, this.opacity ? this.angle : 0);
+      let color = tones ? tones[255] : line ? line.from : hex(surface?.color);
       const ctx = canvas.getContext('2d');
       let opaque = Boolean(tones);
       function paint(points, width, opacity, start = 0, closed = false) {
@@ -299,32 +358,40 @@
       ctx.clearRect(-32, -32, 64, 64);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
+      if (line) color = canvasInk(ctx, line);
       if (this.opacity > 0) {
         ctx.save();
         ctx.rotate(this.angle);
-        body(this, paint, opaque);
+        body(this, paint, opaque, line);
         ctx.restore();
       }
       opaque = false;
+      const fixed = markGradient(this, gradient, line);
+      if (fixed) color = canvasInk(ctx, fixed);
       drawMarks(this, paint);
       ctx.restore();
     }
 
     // No DOM required: the same frame can also be exported on the server.
-    toSVG(size = 64, color = '#6366f1') {
+    toSVG(size = 64, color = '#6366f1', gradient = null) {
       if (!Number.isFinite(size) || size <= 0) throw new RangeError('Expected a positive SVG size');
-      const paths = [];
-      const paint = (...args) => paths.push(svgPath(...args));
+      const paths = [], defs = [];
+      const line = gradient == null ? null : gradientLine(gradient, this.opacity ? this.angle : 0);
+      let ink = line ? svgInk(defs, line) : 'currentColor';
+      const paint = (...args) => paths.push(svgPath(ink, ...args));
       const root = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size +
         '" viewBox="-32 -32 64 64" color="' + hex(color) +
-        '" fill="currentColor" stroke-linecap="round" stroke-linejoin="round">';
+        '" fill="' + ink + '" stroke-linecap="round" stroke-linejoin="round">';
       if (this.opacity > 0) {
         if (this.angle) paths.push('<g transform="rotate(' + fmt(this.angle * 360 / TAU) + ')">');
-        body(this, paint, false);
+        body(this, paint, false, line);
         if (this.angle) paths.push('</g>');
       }
+      const fixed = markGradient(this, gradient, line);
+      if (fixed) ink = svgInk(defs, fixed);
       drawMarks(this, paint);
-      return root + paths.join('') + '</svg>';
+      const definitions = defs.length ? '<defs>' + defs.join('') + '</defs>' : '';
+      return root + definitions + paths.join('') + '</svg>';
     }
   }
 

@@ -9,6 +9,7 @@ export const AgentLoader = defineComponent({
     state: String,
     size: { type: Number, default: 32 },
     color: String,
+    gradient: Object,
     speed: Number,
     paused: Boolean,
     label: String,

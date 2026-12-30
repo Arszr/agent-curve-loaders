@@ -136,6 +136,7 @@ li::marker { color: var(--dim) }
 .tile canvas { width: min(74%, 6svh); max-width: 62px; aspect-ratio: 1; min-width: 42px }
 .tile:hover { border-color: #58585d; color: #fff }
 .tile[aria-pressed="true"] { background: #252529; color: #fff; border-color: #aaaab0 }
+.paper-selection .tile[aria-pressed="true"] { color: #17181e; background: var(--paper); border-color: white }
 .tile span { line-height: 1.45 }
 :lang(en) .tile { font-size: 11px }
 :lang(en) .states button { min-width: 0; padding-inline: 10px }

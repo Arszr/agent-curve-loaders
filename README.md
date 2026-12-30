@@ -1,24 +1,24 @@
 # Agent Curve Loaders
 
-[简体中文](README.zh-CN.md) · [Playground](https://arszr.github.io/agent-curve-loaders/?lang=en) · [Offline HTML](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.0.0/Curve-Loaders.html)
+[简体中文](README.zh-CN.md) · [Playground](https://arszr.github.io/agent-curve-loaders/?lang=en) · [Offline HTML](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/Curve-Loaders.html)
 
-Show what an agent is doing with one Canvas indicator. Choose from 12 curves, then change its state as your task progresses. The core has no runtime dependencies. React and Vue 3 adapters and TypeScript declarations are included.
+Choose one of 24 Canvas animations to show when an agent is thinking, working, waiting, done or in an error state. The core has no runtime dependencies. React and Vue 3 adapters and TypeScript declarations are included.
 
-[![Curves changing shape as the task progresses](https://raw.githubusercontent.com/Arszr/agent-curve-loaders/main/curves.gif)](https://arszr.github.io/agent-curve-loaders/?lang=en)
+[![24 gradient loaders changing state](https://raw.githubusercontent.com/Arszr/agent-curve-loaders/main/curves.gif)](https://arszr.github.io/agent-curve-loaders/?lang=en)
 
-- [Playground](https://arszr.github.io/agent-curve-loaders/?lang=en) — Adjust color, size and speed, copy a code snippet, share a configuration or export a transparent SVG.
+- [Playground](https://arszr.github.io/agent-curve-loaders/?lang=en) — Choose a solid color or one of six gradient presets. Adjust both colors, angle, size and speed. Copy code, share your settings or export a transparent SVG.
 - [Palette extractor](https://arszr.github.io/agent-curve-loaders/examples/palette.html?lang=en) — Try a real task. The loader follows image decoding and color extraction in your browser. Images stay on your device.
 - [Agent demo](https://arszr.github.io/agent-curve-loaders/demo.html?lang=en) — Follow a scripted checkout test repair. The demo simulates the conversation, test results and edits without calling an AI model or modifying files.
 
 ## Install from GitHub Releases
 
-Use npm to install the v1.0.0 package directly from GitHub.
+Use npm to install the v1.1.0 package directly from GitHub.
 
 ```sh
-npm install --allow-remote=root https://github.com/Arszr/agent-curve-loaders/releases/download/v1.0.0/agent-curve-loaders-1.0.0.tgz
+npm install --allow-remote=root https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/agent-curve-loaders-1.1.0.tgz
 ```
 
-The flag enables direct URL dependencies for this command. If npm 12 reports `EALLOWREMOTE` on a clean install, use `npm ci --allow-remote=root` after reviewing the URLs in your project. You can also [download the tarball](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.0.0/agent-curve-loaders-1.0.0.tgz) and run `npm install ./agent-curve-loaders-1.0.0.tgz` from the same directory.
+The flag enables direct URL dependencies for this command. If npm 12 reports `EALLOWREMOTE` on a clean install, use `npm ci --allow-remote=root` after reviewing the URLs in your project. You can also [download the tarball](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/agent-curve-loaders-1.1.0.tgz) and run `npm install ./agent-curve-loaders-1.1.0.tgz` from the same directory.
 
 Use the root import for vanilla JavaScript. The optional adapters use your app's React 18+ or Vue 3.3+ installation.
 
@@ -37,7 +37,11 @@ const message = document.createElement('span');
 message.setAttribute('role', 'status');
 document.body.append(input, canvas, message);
 
-const loader = createLoader(canvas, { curve: 'rose', state: 'waiting' });
+const loader = createLoader(canvas, {
+  curve: 'bloom',
+  state: 'waiting',
+  gradient: { from: '#2359ff', to: '#f329b2', angle: 110 },
+});
 function show(state, text) {
   loader.update({ state });
   message.textContent = text;
@@ -75,7 +79,11 @@ type Props = { state: LoaderState; message: string };
 export function TaskStatus({ state, message }: Props) {
   return (
     <div role="status">
-      <AgentLoader curve="rose" state={state} size={32} color="#6366f1" />
+      <AgentLoader
+        curve="spiral"
+        state={state}
+        gradient={{ from: '#00cadc', to: '#3044ef', angle: 90 }}
+      />
       {message}
     </div>
   );
@@ -96,11 +104,25 @@ defineProps<{ state: LoaderState; message: string }>();
 
 <template>
   <div role="status">
-    <AgentLoader curve="rose" :state="state" :size="32" color="#6366f1" />
+    <AgentLoader
+      curve="butterfly"
+      :state="state"
+      :gradient="{ from: '#8a35fc', to: '#ff6240', angle: 135 }"
+    />
     {{ message }}
   </div>
 </template>
 ```
+
+## Styles
+
+Version 1.1.0 adds the Motion and Shapes groups. Select a group name to preview an example.
+
+| Group | `curve` values |
+| --- | --- |
+| [Motion](https://arszr.github.io/agent-curve-loaders/?lang=en&curve=bloom&color=2359ff&to=f329b2&angle=110) | `pulse`, `orbit`, `bloom`, `wave`, `dna`, `eclipse` |
+| [Shapes](https://arszr.github.io/agent-curve-loaders/?lang=en&curve=spiral&color=00cadc&to=3044ef&angle=90) | `heart`, `butterfly`, `spiral`, `star`, `lissajous`, `hexagon` |
+| [Classic](https://arszr.github.io/agent-curve-loaders/?lang=en&curve=rose&color=6366f1) | `rose`, `lemniscate`, `spirograph`, `knot`, `superellipse`, `ripple`, `circle`, `moon`, `three`, `precession`, `lorenz`, `harmonograph` |
 
 ## Options
 
@@ -108,13 +130,16 @@ defineProps<{ state: LoaderState; message: string }>();
 
 | Option | Default | Accepted values |
 | --- | --- | --- |
-| `curve` | `rose` | `rose`, `lemniscate`, `spirograph`, `knot`, `superellipse`, `ripple`, `circle`, `moon`, `three`, `precession`, `lorenz`, `harmonograph` |
+| `curve` | `rose` | Any style listed above |
 | `state` | `thinking` | `thinking`, `working`, `waiting`, `done`, `error` |
 | `size` | `32` | 8–512 CSS pixels |
 | `color` | `#6366f1` | `#rgb` or `#rrggbb` |
+| `gradient` | `null` | `{ from, to, angle? }` or `null` |
 | `speed` | `1` | 0.1–4× playback speed |
 | `paused` | `false` | Boolean |
 | `label` | `''` | Accessible name for a standalone canvas |
+
+Existing solid `color` settings still work. A two-color linear `gradient` overrides `color`. Both `from` and `to` accept `#rgb` or `#rrggbb`. The CSS angle defaults to 135°. At 0° the gradient runs upward, at 90° to the right. Call `loader.update({ gradient: null })` to restore the solid color. SVG snapshots preserve the gradient.
 
 When adjacent text already describes the status, leave `label` empty to hide the decorative canvas from screen readers. For live updates, put the text in a `role="status"` region. The loader respects `prefers-reduced-motion` and pauses when the document is hidden.
 
@@ -141,6 +166,6 @@ const svg = renderSVG({ curve: 'knot', state: 'working', size: 48, color: '#0086
 
 Closed curves use 240 points spaced by arc length. A state change interpolates the points over 520 ms at 1× speed. For example, the rose has three petals while thinking, five while working and four while waiting. Every family draws a check for completion or a cross for an error. Precession, Lorenz and the harmonograph use live simulations.
 
-Independently implemented from the [original video](https://www.douyin.com/video/7721164613659725098) and [technical notes](https://bonjour.bio/posts/6b2149f80b6bbe2c99f5f8d4) by 枯白啃设计. Some motion periods were estimated from the video. The preview was recorded from this project.
+The 12 Classic loaders were independently implemented from the [original video](https://www.douyin.com/video/7721164613659725098) and [technical notes](https://bonjour.bio/posts/6b2149f80b6bbe2c99f5f8d4) by 枯白啃设计. Some motion periods were estimated from the video. The 12 Motion and Shapes loaders were designed for this project. The preview uses the same Canvas renderer as the library.
 
 [MIT License](LICENSE) © Arszr · [Contributing](https://github.com/Arszr/agent-curve-loaders/blob/main/CONTRIBUTING.md)

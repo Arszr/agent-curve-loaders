@@ -7,7 +7,7 @@ const read = file => readFileSync(join(root, file), 'utf8');
 const icon = 'data:image/svg+xml;base64,' + Buffer.from(read('icon.svg')).toString('base64');
 
 function inline(file) {
-  const relative = path => read(join(dirname(file), path));
+  const relative = path => read(join(dirname(file), path.split('?')[0]));
   const scripts = [];
   const html = read(file)
     .replace('src="icon.svg"', 'src="' + icon + '"')

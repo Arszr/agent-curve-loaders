@@ -4,14 +4,16 @@ const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 require('../geometry.js');
 require('../dynamics.js');
+require('../patterns.js');
 require('../loader.js');
 
 const families = [
   'rose', 'lemniscate', 'spirograph', 'knot', 'superellipse', 'ripple',
   'circle', 'moon', 'three', 'precession', 'lorenz', 'harmonograph',
+  'heart', 'butterfly', 'spiral', 'star', 'lissajous', 'hexagon', ...CurvePatterns.ids,
 ];
 
-test('all 60 combinations export self-contained SVG without a browser', () => {
+test('all 120 combinations export self-contained SVG without a browser', () => {
   const dom = new JSDOM();
   const parser = new dom.window.DOMParser();
   for (const family of families) {
@@ -26,7 +28,7 @@ test('all 60 combinations export self-contained SVG without a browser', () => {
       assert.equal(root.getAttribute('width'), '48');
       assert.equal(root.getAttribute('height'), '48');
       assert.equal(root.getAttribute('color'), '#FA2');
-      assert.ok(root.querySelector('path'));
+      assert.ok(root.querySelector('path, circle'));
       assert.equal(root.querySelector('script, foreignObject, image, rect'), null);
       assert.doesNotMatch(svg, /NaN|Infinity|undefined|data:|href=/);
       if (state === 'done' || state === 'error') {
@@ -35,7 +37,7 @@ test('all 60 combinations export self-contained SVG without a browser', () => {
         assert.equal(root.querySelector('path').getAttribute('stroke-width'), '4.8');
       } else if (family === 'precession') {
         assert.ok(root.querySelector('circle'));
-      } else if (state === 'waiting') {
+      } else if (state === 'waiting' && !loader.pattern) {
         assert.equal(root.querySelector('path').getAttribute('opacity'), '0.096');
       }
     }

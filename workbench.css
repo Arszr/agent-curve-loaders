@@ -50,7 +50,7 @@ h2 { font-size: 17px; font-weight: 620; letter-spacing: -.02em }
 #zoom { position: relative; width: 48px; font-variant-numeric: tabular-nums }
 #zoom::before { content: ''; position: absolute; left: 1px; width: 1px; height: 17px; background: var(--edge) }
 #main-canvas { display: block; position: absolute }
-.options { grid-area: options; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 9px 0 13px }
+.options { grid-area: options; display: flex; flex-direction: column; justify-content: space-between; gap: 17px; padding: 2px 0 4px }
 .heading { justify-content: space-between; min-height: 27px }
 .heading button { color: var(--muted); font-size: 13px }
 .heading button:hover { color: var(--blue) }
@@ -60,32 +60,50 @@ h2 { font-size: 17px; font-weight: 620; letter-spacing: -.02em }
 .states [aria-pressed=true] { background: white; color: #223fc0; box-shadow: 0 1px 4px #0d204319, 0 0 1px #1a294411; font-weight: 600 }
 .row { gap: 14px; min-height: 34px }
 .row label { min-width: 52px; font-weight: 530 }
-#colors { display: flex; gap: clamp(8px, 1.1vw, 16px); flex: 1; padding-left: 3px }
-#colors button { background: var(--swatch); width: 23px; height: 23px; border-radius: 50%; position: relative }
-#colors button:hover { transform: scale(1.1) }
-#colors button[aria-pressed=true]::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 1.8px solid var(--swatch) }
+[hidden] { display: none !important }
+.paint-mode, #colors { display: flex; align-items: center; justify-content: space-between }
+.paint-mode { gap: 24px }
+#modes { flex: 0 0 auto; padding: 3px }
+#modes button { min-width: 54px; padding: 0 10px; height: 29px }
+#colors { flex: 1; padding-inline: 3px; max-width: 290px }
+#colors button { background: var(--swatch); width: 25px; height: 25px; border-radius: 50%; position: relative; box-shadow: inset 0 0 0 1px #17265609 }
+#colors button:hover { transform: scale(1.08) }
+#colors button[aria-pressed=true]::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid var(--ring) }
+#swap { height: 33px; min-width: 28px; color: var(--muted); border-radius: 8px }
+#swap:hover { background: #e5eafa; color: var(--blue) }
+#swap svg { width: 19px; height: 19px }
+#endpoints .hexbox { flex: 1; padding-inline: 11px; gap: 11px; min-width: 0 }
+#angle { background: linear-gradient(90deg, var(--from), var(--to)) no-repeat center / 100% 5px }
+#angle::-webkit-slider-thumb { border-color: white; background: #273352; box-shadow: 0 0 0 1px #8e96a766, 0 1px 4px #0002 }
+#angle::-moz-range-thumb { border-color: white; background: #273352; box-shadow: 0 0 0 1px #8e96a766 }
+.filter { display: flex; gap: 5px }
+.filter button { padding: 4px 11px; font-size: 12px; border-radius: 7px }
+.filter button[aria-pressed=true] { color: #2947cc; background: #e4eaff }
 .hexbox, output { background: white; border: 1px solid var(--line); height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; gap: 7px; font: 13px ui-monospace, "SF Mono", Menlo, monospace }
 .hexbox { padding-inline: 8px }
-#picker { appearance: none; width: 16px; height: 16px; border: none; border-radius: 4px; overflow: hidden; background: conic-gradient(red,yellow,lime,cyan,blue,magenta,red) }
-#picker::-webkit-color-swatch-wrapper { padding: 0 }
-#picker::-webkit-color-swatch { border: none; opacity: 0 }
-#picker::-moz-color-swatch { opacity: 0 }
-#hex { width: 7.5ch; text-transform: uppercase }
+.hexbox input[type=color] { appearance: none; width: 19px; height: 19px; flex-shrink: 0; border: none; border-radius: 5px; overflow: hidden }
+.hexbox input[type=color]::-webkit-color-swatch-wrapper { padding: 0 }
+.hexbox input[type=color]::-webkit-color-swatch { border: none }
+.hexbox input[type=color]::-moz-color-swatch { border: none }
+.hexbox input:not([type]) { width: 7.5ch; text-transform: uppercase }
 .hexbox:focus-within { border-color: var(--blue) }
-#hex[aria-invalid=true] { color: #ae3523 }
+.hexbox input[aria-invalid=true] { color: #ae3523 }
 output { min-width: 72px; margin-left: 8px }
 input[type=range] { flex: 1; min-width: 0; width: 100%; appearance: none; height: 26px; background: linear-gradient(to right, var(--blue) var(--progress), #dfe4ef var(--progress)) no-repeat center/100% 4px; border-radius: 8px }
 input[type=range]::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; background: white; border: 3px solid var(--blue); box-shadow: 0 1px 3px #17246229; border-radius: 100% }
 input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border: 3px solid var(--blue); background: white; border-radius: 100% }
 .gallery { grid-area: gallery; display: flex; flex-direction: column }
-.gallery h2 { min-height: 27px; margin-bottom: 14px }
-.curves { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px }
-.curves button { flex-direction: column; min-height: 104px; border: 1px solid var(--line); border-radius: 13px; color: #485370; background: white; font-size: 12px; gap: 9px }
+.gallery .heading { margin-bottom: 14px }
+.curves { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-content: start }
+.curves button { flex-direction: column; min-height: 90px; border: 1px solid var(--line); border-radius: 13px; color: #485370; background: white; font-size: 12px; gap: 2px }
 .curves button:hover { border-color: #b6c5ed }
 .curves button[aria-pressed=true] { color: #2947c8; border-color: var(--blue); background: #eef2ff; box-shadow: inset 0 0 0 .5px var(--blue) }
+.preview.night + .gallery .curves button { background: #1b2131; color: #d1d8ea; border-color: #303950 }
+.preview.night + .gallery .curves button:hover { border-color: #7685a7 }
+.preview.night + .gallery .curves button[aria-pressed=true] { border-color: #899dff; background: #252f50; color: white }
 .curves canvas { pointer-events: none }
 .integrate { grid-area: code; min-width: 0; display: flex; flex-direction: column }
-.codebox { flex: 1; color: #f3f5ff; background: #1b2132; border-radius: 14px; overflow: hidden; margin-top: 14px }
+.codebox { color: #f3f5ff; background: #1b2132; border-radius: 14px; overflow: hidden; margin-top: 14px }
 .codebar { justify-content: space-between; background: #232b40; padding: 0 17px; height: 43px; color: #b4bfd7; font-size: 13px }
 .codebar button:hover { color: white }
 #formats { display: flex; gap: 21px }
@@ -111,14 +129,12 @@ dialog textarea { display: block; width: 100%; height: 145px; margin: 16px 0 }
 dialog button { color: var(--blue) }
 @media (min-width: 960px) and (min-height: 910px) {
   .preview { min-height: min(45vh, 475px) }
-  .options { justify-content: center; gap: 34px }
-  .curves button { min-height: 122px }
+  .options { gap: 18px }
+  .curves button { min-height: 96px }
 }
 @media (max-width: 1120px) {
   main { grid-template-columns: minmax(0, 1.26fr) minmax(385px, 1fr); column-gap: 30px }
-  .curves { gap: 8px; grid-template-columns: repeat(4,minmax(0,1fr)) }
-  .curves button { min-height: 87px; gap: 5px }
-  #colors { gap: 10px }
+  .curves { gap: 8px }
   .row { gap: 10px }
   .row label { min-width: 46px }
   #colors button { width: 21px; height: 21px }
@@ -132,8 +148,8 @@ dialog button { color: var(--blue) }
   .preview { min-height: 315px }
   .options { gap: 16px; padding: 0 }
   .curves { grid-template-columns: repeat(6, 1fr) }
-  .curves button { min-height: 104px }
-  #colors { gap: 16px }
+  .curves button { min-height: 104px; gap: 5px }
+  #colors { max-width: none }
 }
 @media (max-width: 645px) {
   .nav { flex-wrap: wrap; gap: 14px; padding: 14px 0 }
@@ -145,7 +161,7 @@ dialog button { color: var(--blue) }
   .transport { bottom: 15px }
   #curveName { font-size: 18px }
   #formula { font-size: 11px }
-  #colors { gap: clamp(8px, 3vw, 14px) }
+  .paint-mode { gap: 16px }
   #colors button { width: 20px; height: 20px }
   .row label { min-width: 37px }
   [lang=en] .row label { min-width: 42px }
@@ -160,7 +176,7 @@ dialog button { color: var(--blue) }
 }
 @media (max-width: 380px) {
   .row { gap: 6px }
-  #colors { gap: 9px }
+  .paint-mode { gap: 10px }
   #colors button { width: 17px; height: 17px }
   #formats { gap: 15px }
   .curves { grid-template-columns: repeat(3,1fr) }
@@ -179,11 +195,39 @@ pre code { font: inherit }
   main { margin-block: 23px; row-gap: 20px }
   .codebar, #formats button { height: 38px }
   pre { padding-block: 12px; line-height: 1.45 }
-  .gallery h2 { margin-bottom: 10px }
+  .gallery .heading { margin-bottom: 10px }
   .codebox { margin-top: 10px }
   .curves button { gap: 4px }
 }
 @media (max-width: 645px) {
   .curves button { gap: 2px }
   pre { font-size: 12px }
+}
+
+@media (min-width: 901px) {
+  .integrate { position: sticky; align-self: start; top: 18px }
+  #install { height: 47px }
+}
+@media (min-width: 901px) and (max-width: 1120px) {
+  .curves button { font-size: 11px; min-height: 88px; gap: 2px }
+  :lang(en) .curves button { font-size: 10px; overflow-wrap: anywhere }
+}
+@media (max-width: 645px) {
+  .options { gap: 13px }
+  #modes button { min-width: 46px; padding-inline: 7px }
+  #endpoints .hexbox { padding-inline: 6px; gap: 7px }
+  #endpoints { gap: 6px }
+  #swap { min-width: 22px }
+  .filter { gap: 0 }
+  .filter button { padding: 5px 7px; font-size: 12px }
+  .gallery h2 { font-size: 16px }
+  .gallery .heading { flex-wrap: wrap; gap: 6px }
+  .gallery .heading:lang(en) .filter button { padding-inline: 6px }
+  #colors { min-width: 0 }
+  .curves button { min-height: 85px }
+}
+@media (max-width: 365px) {
+  #endpoints .hexbox { padding-inline: 4px; gap: 4px }
+  .hexbox input[type=color] { width: 16px; height: 16px }
+  .gallery .heading:lang(en) .filter button { font-size: 11px; padding-inline: 5px }
 }

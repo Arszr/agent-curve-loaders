@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- Added 12 loaders, bringing the total to 24. Explore six motion patterns and six more geometric curves in the editor and conversation demo.
+- Added two-color linear gradients to JavaScript, React, Vue 3, Canvas and SVG. The angle stays fixed as the shape rotates.
+- Added six gradient presets, editable endpoints, a swap button, angle control, style filters and shareable gradient links. Existing single-color links still work.
+- Extended the packaged SVG checks to cover all 24 styles in five states with both solid and gradient paint.
+
 ## 1.0.0
 
 First installable release of Agent Curve Loaders.

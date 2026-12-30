@@ -1,24 +1,24 @@
 # Agent Curve Loaders
 
-[English](README.md) · [在线编辑器](https://arszr.github.io/agent-curve-loaders/) · [下载离线 HTML](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.0.0/Curve-Loaders.html)
+[English](README.md) · [在线编辑器](https://arszr.github.io/agent-curve-loaders/) · [下载离线 HTML](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/Curve-Loaders.html)
 
-用一个 Canvas 图标展示 Agent 的工作进度。从 12 种曲线中选一种，让它随任务状态变化。核心库没有运行时依赖，包内提供 React、Vue 3 组件和 TypeScript 类型声明。
+从 24 种 Canvas 动效中选择一种，用同一个图标展示 Agent 的思考、工作、等待、完成和出错五种状态。核心库没有运行时依赖，包内提供 React、Vue 3 组件和 TypeScript 类型声明。
 
-[![任务状态变化时的曲线动画](https://raw.githubusercontent.com/Arszr/agent-curve-loaders/main/curves.gif)](https://arszr.github.io/agent-curve-loaders/)
+[![24 款渐变动效随任务状态变化](https://raw.githubusercontent.com/Arszr/agent-curve-loaders/main/curves.gif)](https://arszr.github.io/agent-curve-loaders/)
 
-- [在线编辑器](https://arszr.github.io/agent-curve-loaders/) — 调整颜色、尺寸和速度，复制接入代码、分享配置或导出透明 SVG。
+- [在线编辑器](https://arszr.github.io/agent-curve-loaders/) — 选用纯色或 6 种渐变预设，自定义两个端点的颜色和角度，调节尺寸与速度。可复制接入代码、分享配置或导出透明 SVG。
 - [图片取色](https://arszr.github.io/agent-curve-loaders/examples/palette.html) — 体验真实的异步任务。加载动画跟随图片解码和颜色提取的进度变化，图片只在本机处理。
 - [Agent 演示](https://arszr.github.io/agent-curve-loaders/demo.html) — 观看修复结账测试的过程。对话、测试结果和文件修改都由固定脚本模拟，页面不会调用 AI 模型或修改文件。
 
 ## 从 GitHub Releases 安装
 
-使用 npm 从 GitHub 直接安装 v1.0.0 发行包。
+使用 npm 从 GitHub 直接安装 v1.1.0 发行包。
 
 ```sh
-npm install --allow-remote=root https://github.com/Arszr/agent-curve-loaders/releases/download/v1.0.0/agent-curve-loaders-1.0.0.tgz
+npm install --allow-remote=root https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/agent-curve-loaders-1.1.0.tgz
 ```
 
-该参数仅在本次安装时允许项目直接引用远程安装包。如果在新环境中运行 npm 12 遇到 `EALLOWREMOTE`，请核对项目中引用的下载地址，再用 `npm ci --allow-remote=root` 恢复依赖。也可先[下载安装包](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.0.0/agent-curve-loaders-1.0.0.tgz)，然后在同一目录执行 `npm install ./agent-curve-loaders-1.0.0.tgz`。
+该参数仅在本次安装时允许项目直接引用远程安装包。如果在新环境中运行 npm 12 遇到 `EALLOWREMOTE`，请核对项目中引用的下载地址，再用 `npm ci --allow-remote=root` 恢复依赖。也可先[下载安装包](https://github.com/Arszr/agent-curve-loaders/releases/download/v1.1.0/agent-curve-loaders-1.1.0.tgz)，然后在同一目录执行 `npm install ./agent-curve-loaders-1.1.0.tgz`。
 
 原生 JavaScript 可直接从包的根入口导入。React 和 Vue 组件按需使用，分别依赖项目中已安装的 React 18+ 或 Vue 3.3+。
 
@@ -37,7 +37,11 @@ const message = document.createElement('span');
 message.setAttribute('role', 'status');
 document.body.append(input, canvas, message);
 
-const loader = createLoader(canvas, { curve: 'rose', state: 'waiting' });
+const loader = createLoader(canvas, {
+  curve: 'bloom',
+  state: 'waiting',
+  gradient: { from: '#2359ff', to: '#f329b2', angle: 110 },
+});
 function show(state, text) {
   loader.update({ state });
   message.textContent = text;
@@ -75,7 +79,11 @@ type Props = { state: LoaderState; message: string };
 export function TaskStatus({ state, message }: Props) {
   return (
     <div role="status">
-      <AgentLoader curve="rose" state={state} size={32} color="#6366f1" />
+      <AgentLoader
+        curve="spiral"
+        state={state}
+        gradient={{ from: '#00cadc', to: '#3044ef', angle: 90 }}
+      />
       {message}
     </div>
   );
@@ -96,11 +104,25 @@ defineProps<{ state: LoaderState; message: string }>();
 
 <template>
   <div role="status">
-    <AgentLoader curve="rose" :state="state" :size="32" color="#6366f1" />
+    <AgentLoader
+      curve="butterfly"
+      :state="state"
+      :gradient="{ from: '#8a35fc', to: '#ff6240', angle: 135 }"
+    />
     {{ message }}
   </div>
 </template>
 ```
+
+## 动效样式
+
+v1.1.0 新增「律动」与「几何」两组样式。点击组名可以预览其中一种。
+
+| 分组 | `curve` 可选值 |
+| --- | --- |
+| [律动](https://arszr.github.io/agent-curve-loaders/?curve=bloom&color=2359ff&to=f329b2&angle=110) | `pulse`、`orbit`、`bloom`、`wave`、`dna`、`eclipse` |
+| [几何](https://arszr.github.io/agent-curve-loaders/?curve=spiral&color=00cadc&to=3044ef&angle=90) | `heart`、`butterfly`、`spiral`、`star`、`lissajous`、`hexagon` |
+| [经典](https://arszr.github.io/agent-curve-loaders/?curve=rose&color=6366f1) | `rose`、`lemniscate`、`spirograph`、`knot`、`superellipse`、`ripple`、`circle`、`moon`、`three`、`precession`、`lorenz`、`harmonograph` |
 
 ## 参数
 
@@ -108,13 +130,16 @@ defineProps<{ state: LoaderState; message: string }>();
 
 | 参数 | 默认值 | 可选值 |
 | --- | --- | --- |
-| `curve` | `rose` | `rose`、`lemniscate`、`spirograph`、`knot`、`superellipse`、`ripple`、`circle`、`moon`、`three`、`precession`、`lorenz`、`harmonograph` |
+| `curve` | `rose` | 上表中的任一样式 |
 | `state` | `thinking` | `thinking` 思考、`working` 工作、`waiting` 等待、`done` 完成、`error` 出错 |
 | `size` | `32` | 8–512 CSS 像素 |
 | `color` | `#6366f1` | `#rgb` 或 `#rrggbb` |
+| `gradient` | `null` | `{ from, to, angle? }` 或 `null` |
 | `speed` | `1` | 0.1–4 倍速 |
 | `paused` | `false` | 布尔值 |
 | `label` | `''` | 独立图标供屏幕阅读器朗读的名称 |
+
+原有的 `color` 纯色配置仍然生效。传入 `gradient` 后优先绘制双色线性渐变，`from` 和 `to` 都接受 `#rgb` 或 `#rrggbb`。角度遵循 CSS 规则，0° 向上、90° 向右，省略时为 135°。调用 `loader.update({ gradient: null })` 即可恢复纯色。SVG 快照也保留渐变。
 
 图标旁已有状态文字时，保持 `label` 为空即可让屏幕阅读器忽略装饰性画布。若需要播报变化，把提示文字放入 `role="status"` 区域。加载动画遵循系统的「减少动态效果」设置，页面隐藏时自动暂停。
 
@@ -141,6 +166,6 @@ const svg = renderSVG({ curve: 'knot', state: 'working', size: 48, color: '#0086
 
 闭合曲线按弧长均匀采样 240 个点。正常速度下，状态切换时会在 520 毫秒内逐点过渡。例如玫瑰线在思考、工作和等待时分别呈现三瓣、五瓣和四瓣。所有曲线在完成时画出对勾，出错时画出叉号。进动、洛伦兹吸引子和谐振图使用实时模拟。
 
-本项目根据枯白啃设计的[抖音演示](https://www.douyin.com/video/7721164613659725098)与[作者公开的实现说明](https://bonjour.bio/posts/6b2149f80b6bbe2c99f5f8d4)独立编写，部分运动周期按原片估算。动效预览录自本项目。
+经典组 12 款动效根据枯白啃设计的[抖音演示](https://www.douyin.com/video/7721164613659725098)与[作者公开的实现说明](https://bonjour.bio/posts/6b2149f80b6bbe2c99f5f8d4)独立编写，部分运动周期按原片估算。律动组和几何组的 12 款动效为本项目新增设计。预览图由组件库的 Canvas 渲染器绘制。
 
 [MIT 协议](LICENSE) © Arszr · [贡献指南](https://github.com/Arszr/agent-curve-loaders/blob/main/CONTRIBUTING.md)

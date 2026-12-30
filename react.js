@@ -4,7 +4,7 @@ import { createElement, forwardRef, useEffect, useImperativeHandle, useRef } fro
 import { createLoader } from './core.js';
 
 export const AgentLoader = forwardRef(function AgentLoader(
-  { curve, state, size = 32, color, speed, paused, label, ...attrs }, ref
+  { curve, state, size = 32, color, gradient, speed, paused, label, ...attrs }, ref
 ) {
   const canvas = useRef(null);
   const instance = useRef(null);
@@ -13,10 +13,10 @@ export const AgentLoader = forwardRef(function AgentLoader(
 
   // Reuse the same timeline when props change, including during a morph.
   useEffect(() => {
-    const options = { curve, state, size, color, speed, paused, label: name };
+    const options = { curve, state, size, color, gradient, speed, paused, label: name };
     if (instance.current) instance.current.update(options);
     else instance.current = createLoader(canvas.current, options);
-  }, [curve, state, size, color, speed, paused, name]);
+  }, [curve, state, size, color, gradient, speed, paused, name]);
 
   useEffect(() => () => {
     instance.current?.destroy();

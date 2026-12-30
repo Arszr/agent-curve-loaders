@@ -21,11 +21,11 @@ test('both package entry points render accessible canvases on the server', () =>
       props => renderVue(h(VueLoader, props)),
     ]) {
       assert.match(await render({}), /aria-hidden="true"/);
-      const markup = await render({ label: 'Loading', size: 42, curve: 'moon' });
+      const markup = await render({ label: 'Loading', size: 42, curve: 'moon', gradient: { from: '#123', to: '#fff' } });
       assert.match(markup, /<canvas/);
       assert.match(markup, /aria-label="Loading"/);
       assert.match(markup, /width="42"/);
-      assert.doesNotMatch(markup, /aria-hidden|curve=/);
+      assert.doesNotMatch(markup, /aria-hidden|curve=|gradient=/);
     }
   `], { cwd: new URL('..', import.meta.url) });
 });
@@ -49,6 +49,9 @@ const context = {
   save: noop, restore: noop, clearRect: noop, beginPath: noop, stroke: noop,
   fill: noop, arc: noop, moveTo: noop, lineTo: noop, closePath: noop,
   rotate: noop, setTransform: noop,
+  createLinearGradient() {
+    return { stops: [], addColorStop(t, color) { this.stops.push([t, color]); } };
+  },
 };
 window.HTMLCanvasElement.prototype.getContext = () => context;
 
@@ -75,6 +78,11 @@ async function checkLifecycle(render, unmount) {
   assert.equal(canvas.hasAttribute('aria-label'), false);
   assert.equal(canvas.getAttribute('aria-hidden'), 'true');
   assert.equal(context.strokeStyle, '#123abc');
+  assert.equal(frames.size, 0);
+
+  await render({ curve: 'pulse', gradient: { from: '#123', to: '#abc', angle: 15 }, paused: true });
+  assert.deepEqual(context.strokeStyle.stops, [[0, '#123'], [1, '#abc']]);
+  assert.equal(canvas.hasAttribute('gradient'), false);
   assert.equal(frames.size, 0);
 
   await render({});

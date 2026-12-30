@@ -50,20 +50,24 @@ try {
     const before = new Set(Reflect.ownKeys(globalThis));
     const { curves, states, createLoader, renderSVG } = await import('agent-curve-loaders');
     assert.equal(typeof createLoader, 'function');
-    assert.equal(curves.length, 12);
+    assert.equal(curves.length, 24);
     assert.equal(states.length, 5);
     for (const curve of curves) {
       for (const state of states) {
         const svg = renderSVG({ curve, state, size: 48, color: '#123abc' });
         assert.match(svg, /^<svg [^>]*width="48"[^>]*>/);
-        assert.ok(svg.includes('#123abc') && svg.includes('<path') && svg.endsWith('</svg>'));
+        assert.ok(svg.includes('#123abc') && /<(path|circle) /.test(svg) && svg.endsWith('</svg>'));
         assert.doesNotMatch(svg, /NaN|Infinity|<script|<image/);
+        const gradient = { from: '#03c', to: '#fb2', angle: 33 };
+        const tinted = renderSVG({ curve, state, gradient });
+        assert.match(tinted, /<linearGradient/);
+        assert.doesNotMatch(tinted, /NaN|Infinity|<script|<image/);
       }
     }
     assert.deepEqual(Reflect.ownKeys(globalThis).filter(key => !before.has(key)), []);
   `], { cwd: consumer, stdio: 'inherit' });
 
-  console.log('Offline package check passed. Rendered 60 SVGs without React, Vue, or a DOM.');
+  console.log('Offline package check passed. Rendered 240 SVGs without React, Vue, or a DOM.');
 } finally {
   await rm(consumer, { recursive: true, force: true });
 }

@@ -9,8 +9,20 @@
   }
   const repo = 'https://github.com/Arszr/agent-curve-loaders';
   const site = 'https://arszr.github.io/agent-curve-loaders/';
-  const install = 'npm install --allow-remote=root ' + repo + '/releases/download/v1.0.0/agent-curve-loaders-1.0.0.tgz';
+  const install = 'npm install --allow-remote=root ' + repo + '/releases/download/v1.1.0/agent-curve-loaders-1.1.0.tgz';
   const names = {
+    pulse: ['脉冲','Pulse','A(t) ∝ 1 + cos(ωt)'],
+    orbit: ['电子轨道','Orbit','Δθ = 2π / 3'],
+    bloom: ['光圈','Bloom','Δθ = π / 5'],
+    wave: ['波点','Wave','y = A sin(kx − ωt)'],
+    dna: ['双螺旋','Helix','x = ±r cos(θ)'],
+    eclipse: ['环蚀','Eclipse','r = R − iΔr'],
+    heart: ['心形','Heart','x = 16 sin³(t)'],
+    butterfly: ['蝶翼','Butterfly',['镜像贝塞尔曲线','Mirrored Béziers']],
+    spiral: ['涡旋','Spiral','r = bθ'],
+    star: ['星芒','Star',['星角 5 → 7 → 4','Points 5 → 7 → 4']],
+    lissajous: ['李萨如','Lissajous','x = sin(mt), y = sin(nt)'],
+    hexagon: ['六边形','Hexagon',['边数 6 → 8 → 5','Sides 6 → 8 → 5']],
     rose: ['玫瑰线', 'Rose', 'r = cos(kθ)'],
     lemniscate: ['双纽线', 'Lemniscate', 'r² = a² cos(2θ)'],
     spirograph: ['繁花曲线', 'Spirograph', 'R · r · d'],
@@ -26,7 +38,7 @@
   };
   const strings = {
     story: ['Agent 演示','Agent demo'], example: ['图片取色示例','Palette example'],
-    save: ['导出 SVG','Export SVG'], gallery: ['曲线','Curves'], settings: ['动画参数','Animation'],
+    save: ['导出 SVG','Export SVG'], gallery: ['动效样式','Styles'], settings: ['动画参数','Animation'],
     reset: ['恢复默认','Reset'], color: ['颜色','Color'], size: ['尺寸','Size'], speed: ['速度','Speed'],
     share: ['复制配置链接','Share link'], use: ['接入项目','Integration'], install: ['复制安装命令','Copy install'],
     copy: ['复制代码','Copy code'], docs: ['开发文档','Documentation'], feedback: ['反馈问题','Report an issue'],
@@ -38,10 +50,21 @@
     copied: ['代码已复制','Code copied'], linked: ['配置链接已复制','Link copied'], installed: ['安装命令已复制','Install command copied'],
     invalid: ['请输入 3 或 6 位十六进制颜色','Enter a 3 or 6 digit hex color'],
     picker: ['自定义颜色','Choose custom color'], state: ['动画状态','Loader state'],
+    modes: ['配色方式','Color mode'], solid: ['纯色','Solid'], gradient: ['渐变','Gradient'],
+    angle: ['角度','Angle'], swap: ['交换两端颜色','Swap colors'], from: ['起始颜色','Start color'], to: ['结束颜色','End color'],
+    motion: ['律动','Motion'], geometry: ['几何','Shapes'], classic: ['经典','Classic'], all: ['全部 24','All 24'],
+    filter: ['筛选样式','Filter styles'], colors: ['配色预设','Color presets'],
     title: ['动效编辑器','Playground']
   };
   const palette = ['#3857e8','#8253db','#dc3d83','#ed642b','#00866c','#1b2132'];
-  const defaults = { curve: 'rose', state: 'thinking', size: 64, speed: 1, color: palette[0] };
+  const pairs = [
+    ['#2359ff','#f329b2'], ['#00cadc','#3044ef'], ['#feae12','#f12454'],
+    ['#01cb91','#1766e8'], ['#8a35fc','#ff6240'], ['#182d53','#84a5d1']
+  ];
+  const defaults = { curve: 'bloom', state: 'thinking', size: 64, speed: 1, color: palette[0], angle: 110 };
+  const thumbnails = new Map();
+  let lastPaint = '';
+  const groups = { motion: curves.slice(18), geometry: curves.slice(12, 18), classic: curves.slice(0, 12) };
   const option = (key, list, fallback = defaults[key]) => list.includes(query.get(key)) ? query.get(key) : fallback;
   const hex6 = s => {
     const v = s.trim().replace(/^#/, '').toLowerCase();
@@ -63,7 +86,13 @@
     color: hex6(query.get('color') || '') || defaults.color,
     size: value('size'), speed: value('speed')
   };
-  const main = createLoader($('main-canvas'), current);
+  // A legacy URL with a single color still opens with a solid fill.
+  let gradientMode = Boolean(hex6(query.get('to') || '')) || !query.has('color');
+  let from = hex6(query.get('color') || '') || pairs[0][0];
+  let to = hex6(query.get('to') || '') || pairs[0][1];
+  let angle = query.has('angle') ? value('angle') : defaults.angle;
+  const gradient = () => gradientMode ? { from, to, angle } : null;
+  const main = createLoader($('main-canvas'), { ...current, gradient: gradient() });
 
   const button = (parent, data, onclick) => {
     const b = document.createElement('button');
@@ -99,23 +128,28 @@
     const { curve, state, size, speed, color } = current;
     const props = 'curve="' + curve + '" state="' + state + '"';
     const label = t(state);
+    const stops = "from: '" + from + "', to: '" + to + "',";
+    const propsPaint = tab === 'react'
+      ? gradientMode ? ['    gradient={{', '      ' + stops, '      angle: ' + angle, '    }}'] : ['    color="' + color + '"']
+      : gradientMode ? ['    :gradient="{', '      ' + stops, '      angle: ' + angle, '    }"'] : ['    color="' + color + '"'];
     if (tab === 'react') return [
       "import AgentLoader from 'agent-curve-loaders/react';", '',
       'export const Status = () => (', '  <AgentLoader ' + props,
-      '    size={' + size + '} color="' + color + '"',
-      '    speed={' + speed + '} label="' + label + '"', '  />', ');'
+      '    size={' + size + '} speed={' + speed + '}', ...propsPaint,
+      '    label="' + label + '"', '  />', ');'
     ].join('\n');
     if (tab === 'vue') return [
       '<script setup>', "import AgentLoader from 'agent-curve-loaders/vue';", '</script>',
-      '<template>', '  <AgentLoader ' + props, '    :size="' + size + '" color="' + color + '"',
-      '    :speed="' + speed + '" label="' + label + '" />', '</template>'
+      '<template>', '  <AgentLoader ' + props, '    :size="' + size + '" :speed="' + speed + '"', ...propsPaint,
+      '    label="' + label + '" />', '</template>'
     ].join('\n');
     return [
       "import { createLoader } from 'agent-curve-loaders';",
       "const canvas = document.createElement('canvas');",
       'document.body.append(canvas);', 'const loader = createLoader(canvas, {',
       "  curve: '" + curve + "', state: '" + state + "',",
-      "  size: " + size + ", color: '" + color + "',",
+      '  size: ' + size + ',',
+      ...(gradientMode ? ['  gradient: {', '    ' + stops, '    angle: ' + angle, '  },'] : ["  color: '" + color + "',"]),
       "  speed: " + speed + ", label: '" + label + "'", '});'
     ].join('\n');
   }
@@ -133,7 +167,8 @@
     });
   }
   function params() {
-    return new URLSearchParams({ ...current, color: current.color.slice(1), format: tab, lang: en ? 'en' : 'zh', theme: dark ? 'dark' : 'light' });
+    const colors = gradientMode ? { color: from.slice(1), to: to.slice(1), angle } : { color: current.color.slice(1) };
+    return new URLSearchParams({ ...current, ...colors, format: tab, lang: en ? 'en' : 'zh', theme: dark ? 'dark' : 'light' });
   }
   function displaySize() {
     const cap = Math.min(256, $('preview').clientHeight - 82);
@@ -142,7 +177,12 @@
   function updatePreview() {
     const size = displaySize();
     const label = names[current.curve][+en] + ' · ' + t(current.state);
-    main.update({ ...current, size, label, paused });
+    main.update({ ...current, gradient: gradient(), size, label, paused });
+    const paintKey = [current.color, gradientMode, from, to, angle, paused].join();
+    if (paintKey !== lastPaint) {
+      for (const thumb of thumbnails.values()) thumb.update({ color: current.color, gradient: gradient(), paused });
+      lastPaint = paintKey;
+    }
     $('zoom').textContent = +(size / current.size).toFixed(1) + '×';
     $('zoom').setAttribute('aria-pressed', enlarged);
     $('preview').classList.toggle('night', dark);
@@ -154,9 +194,21 @@
   function sync() {
     activate('states', current.state);
     activate('curves', current.curve);
-    activate('colors', current.color);
+    activate('modes', gradientMode ? 'gradient' : 'solid');
+    document.querySelectorAll('.gradient-only').forEach(el => { el.hidden = !gradientMode; });
+    const key = gradientMode ? from + to : current.color;
+    for (const [i, b] of [...$('colors').children].entries()) {
+      const [start, end] = pairs[i];
+      b.style.setProperty('--swatch', gradientMode ? 'linear-gradient(' + angle + 'deg,' + start + ',' + end + ')' : palette[i]);
+      b.style.setProperty('--ring', gradientMode ? start : palette[i]);
+      b.dataset.value = gradientMode ? start + end : palette[i];
+      b.title = gradientMode ? start + ' → ' + end : palette[i];
+      b.setAttribute('aria-label', b.title);
+    }
+    activate('colors', key);
     $('curveName').textContent = names[current.curve][+en];
-    $('formula').textContent = names[current.curve][2];
+    const formula = names[current.curve][2];
+    $('formula').textContent = typeof formula === 'string' ? formula : formula[+en];
     for (const key of ['size','speed']) {
       const range = $(key);
       range.value = current[key];
@@ -164,9 +216,20 @@
     }
     $('px').textContent = current.size + ' px';
     $('rate').textContent = current.speed + '×';
-    if (document.activeElement !== $('hex')) $('hex').value = current.color;
-    $('picker').value = current.color;
-    $('story').href = 'demo.html?curve=' + current.curve + '&lang=' + (en ? 'en' : 'zh');
+    const start = gradientMode ? from : current.color;
+    if (document.activeElement !== $('hex')) $('hex').value = start;
+    if (document.activeElement !== $('hex-end')) $('hex-end').value = to;
+    $('picker').value = start;
+    $('picker-end').value = to;
+    $('angle').value = angle;
+    $('degrees').textContent = angle + '°';
+    $('angle').style.setProperty('--from', from);
+    $('angle').style.setProperty('--to', to);
+    for (const id of ['hex', 'picker']) title(id, t(gradientMode ? 'from' : 'picker'));
+    const story = params();
+    story.delete('curve');
+    story.delete('state');
+    $('story').href = 'demo.html?curve=' + current.curve + '&' + story;
     $('example').href = 'examples/palette.html' + (en ? '?lang=en' : '');
     updatePreview();
     showCode();
@@ -182,11 +245,21 @@
     for (const b of $('curves').children) b.lastChild.textContent = names[b.dataset.value][+en];
     for (const k of ['picker','zoom','restart']) title(k,t(k));
     title('save',t('snapshot'));
+    title('swap',t('swap'));
+    for (const id of ['hex-end','picker-end']) title(id,t('to'));
+    for (const id of ['colors','modes','filter']) $(id).setAttribute('aria-label',t(id));
     $('states').setAttribute('aria-label', t('state'));
     $('curves').setAttribute('aria-label', t('gallery'));
     sync();
   }
-  curves.forEach(curve => {
+  for (const b of $('filter').children) b.onclick = () => {
+    const group = b.dataset.value;
+    activate('filter',group);
+    for (const tile of $('curves').children) {
+      tile.hidden = group !== 'all' && !groups[group].includes(tile.dataset.value);
+    }
+  };
+  Object.values(groups).flat().forEach(curve => {
     const tile = button('curves', curve, () => {
       current.curve = curve;
       if (current.state === 'done' || current.state === 'error') current.state = 'thinking';
@@ -194,7 +267,7 @@
     });
     const canvas = document.createElement('canvas');
     tile.append(canvas, document.createElement('span'));
-    createLoader(canvas, { curve, size: 58, color: '#3857e8' });
+    thumbnails.set(curve, createLoader(canvas, { curve, size: 52, color: current.color, gradient: gradient() }));
   });
   states.forEach(state => button('states', state, () => {
     const replay = current.state === state;
@@ -203,40 +276,59 @@
     sync();
     if (replay) main.replay();
   }));
-  palette.forEach(color => {
-    const b = button('colors',color, () => { current.color = color; sync(); });
-    b.style.setProperty('--swatch', color);
-    b.setAttribute('aria-label',color);
-  });
+  palette.forEach((color, i) => button('colors', color, () => {
+    if (gradientMode) [from, to] = pairs[i];
+    else current.color = color;
+    sync();
+  }));
+  for (const b of $('modes').children) b.onclick = () => {
+    gradientMode = b.dataset.value === 'gradient';
+    sync();
+  };
   for (const key of ['size','speed']) $(key).oninput = () => {
     current[key] = +$(key).value;
     sync();
   };
-  $('picker').oninput = () => { current.color = $('picker').value; sync(); };
-  $('hex').oninput = () => {
-    const next = hex6($('hex').value);
-    $('hex').setAttribute('aria-invalid', !next);
-    if (next) { current.color = next; sync(); }
-  };
-  $('hex').onblur = () => {
-    if (!hex6($('hex').value)) notify(t('invalid'));
-    $('hex').removeAttribute('aria-invalid');
-    $('hex').value = current.color;
-  };
-  $('hex').onkeydown = e => { if (e.key === 'Enter') $('hex').blur(); };
-  $('theme').onclick = () => { dark = !dark; updatePreview(); };
+  $('angle').oninput = () => { angle = +$('angle').value; sync(); };
+  $('swap').onclick = () => { [from, to] = [to, from]; sync(); };
+  for (const suffix of ['', '-end']) {
+    const input = $('hex' + suffix);
+    function setColor(next) {
+      if (suffix) to = next;
+      else if (gradientMode) from = next;
+      else current.color = next;
+      sync();
+    }
+    $('picker' + suffix).oninput = e => setColor(e.target.value);
+    input.oninput = () => {
+      const next = hex6(input.value);
+      input.setAttribute('aria-invalid', !next);
+      if (next) setColor(next);
+    };
+    input.onblur = () => {
+      if (!hex6(input.value)) notify(t('invalid'));
+      input.removeAttribute('aria-invalid');
+      input.value = suffix ? to : gradientMode ? from : current.color;
+    };
+    input.onkeydown = e => { if (e.key === 'Enter') input.blur(); };
+  }
+  $('theme').onclick = () => { dark = !dark; sync(); };
   $('lang').onclick = () => { en = !en; localize(); };
   $('zoom').onclick = () => { enlarged = !enlarged; updatePreview(); };
   $('play').onclick = () => { paused = !paused; updatePreview(); };
   $('restart').onclick = () => { paused = false; updatePreview(); main.replay(); };
   $('reset').onclick = () => {
-    current = { ...defaults };
+    current = { curve: defaults.curve, state: defaults.state, size: defaults.size, speed: defaults.speed, color: defaults.color };
+    gradientMode = true;
+    [from, to] = pairs[0];
+    angle = defaults.angle;
+    $('filter').firstElementChild.click();
     enlarged = true;
     paused = dark = false;
     sync();
     main.replay();
   };
-  for (const b of $('formats').children) b.onclick = () => { tab = b.dataset.tab; showCode(); };
+  for (const b of $('formats').children) b.onclick = () => { tab = b.dataset.tab; sync(); };
   $('share').onclick = () => copy(site + '?' + params(), 'linked');
   $('copy').onclick = () => copy(snippet(), 'copied');
   $('install').title = install;

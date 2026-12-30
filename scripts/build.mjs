@@ -3,7 +3,7 @@ import { transform } from 'esbuild';
 
 const read = name => readFile(new URL('../' + name, import.meta.url), 'utf8');
 const { version } = JSON.parse(await read('package.json'));
-// Keep the original demo's three classic scripts compatible with file://.
+// Keep the demo's classic scripts compatible with file://.
 // Collect their exports in a local object so importing the ESM bundle never mutates globalThis.
 const source = `
 const CurveLoader = ((globalThis) => {
@@ -11,6 +11,8 @@ const CurveLoader = ((globalThis) => {
   const { CurveGeometry } = globalThis;
   ${await read('dynamics.js')}
   const { CurveDynamics } = globalThis;
+  ${await read('patterns.js')}
+  const { CurvePatterns } = globalThis;
   ${await read('loader.js')}
   return globalThis.CurveLoader;
 })({});

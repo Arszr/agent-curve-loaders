@@ -1,7 +1,7 @@
 {
   "name": "agent-curve-loaders",
-  "version": "1.0.0",
-  "description": "Twelve animated Canvas loaders for five agent states, with React, Vue 3 and vanilla JavaScript bindings.",
+  "version": "1.1.0",
+  "description": "24 animated Canvas loaders with solid colors and gradients for five agent states, with React, Vue 3 and vanilla JavaScript bindings.",
   "license": "MIT",
   "author": "Arszr",
   "type": "module",
